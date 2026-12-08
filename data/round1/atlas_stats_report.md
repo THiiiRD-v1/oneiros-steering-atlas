@@ -4,9 +4,9 @@
 
 ## 1. Headline Scaling-Law Statistics (Centered Semantic-Radius Invariance)
 
-- **Power-Law Fit** ($\alpha_{\text{crit}} = c \cdot L^\beta$, $N=18$): **$\beta = -0.028$**, **$R^2 = 0.0039$**, $c = 1.500$
-- **Threshold Dispersion (Centered $\alpha_{\text{crit}}$):** Mean = `1.607` | Median = `1.599` | **$\text{CV} = 26.1\%$**
-- **Threshold Dispersion (Normalized $p_{\text{crit}}$):** Mean = `0.643` | Median = `0.729` | **$\text{CV} = 48.4\%$** (**+85.0% wider spread under L2-norm scaling**)
+- **Power-Law Fit** (α<sub>crit</sub> = c · L<sup>β</sup>, N = 18): **β = −0.028**, **R² = 0.0039**, c = 1.500
+- **Threshold Dispersion (Centered α<sub>crit</sub>):** Mean = `1.607` | Median = `1.599` | **CV = 26.1%**
+- **Threshold Dispersion (Normalized p<sub>crit</sub>):** Mean = `0.643` | Median = `0.729` | **CV = 48.4%** (**+85.0% wider spread under L2-norm scaling**)
 
 ## 2. Macro-Paradigm Group Summary
 
