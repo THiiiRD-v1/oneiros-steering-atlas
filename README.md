@@ -2,10 +2,11 @@
 
 ### Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models
 
+[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF%20(v1.0)-b31b1b.svg)](paper/paper.pdf)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 [![Paper & Data: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
 [![Models Tested: 31](https://img.shields.io/badge/Checkpoints-31%20(0.6B%E2%80%9314B)-blue.svg)](data/)
-[![Paradigms: 10](https://img.shields.io/badge/Paradigms-10%20Architectures-teal.svg)](paper/paper.tex)
+[![Paradigms: 10](https://img.shields.io/badge/Paradigms-10%20Architectures-teal.svg)](paper/paper.pdf)
 [![Runtime: Oneiros Loom v5.6.7](https://img.shields.io/badge/Runtime-Oneiros%20Loom%20v5.6.7-purple.svg)](https://github.com/THiiiRD-v1/oneiros-loom)
 
 > **Joseph B. Tufano** (`THiiiRD-v1`) · Independent Research — Oneiros Loom Mechanistic Interpretability Atlas · December 2026
