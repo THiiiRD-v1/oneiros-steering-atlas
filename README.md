@@ -160,7 +160,7 @@ If you use this dataset, methodology, or codebase in your research, please cite:
   author={Tufano, Joseph B.},
   year={2026},
   month={December},
-  doi          = {10.5281/zenodo.24988415},
+  doi={10.5281/zenodo.24988415},
   howpublished={GitHub Repository: \url{https://github.com/THiiiRD-v1/oneiros-steering-atlas}}
 }
 ```
