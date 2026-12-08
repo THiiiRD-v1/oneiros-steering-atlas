@@ -3,6 +3,7 @@
 ### Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models
 
 [![Preprint PDF](https://img.shields.io/badge/Preprint-PDF%20(v1.0)-b31b1b.svg)](paper/paper.pdf)
+[![DOI](https://zenodo.org/badge/github/1488842080.svg)](https://doi.org/10.5281/zenodo.24988414)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 [![Paper & Data: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
 [![Models Tested: 31](https://img.shields.io/badge/Checkpoints-31%20(0.6B%E2%80%9314B)-blue.svg)](data/)
@@ -159,6 +160,7 @@ If you use this dataset, methodology, or codebase in your research, please cite:
   author={Tufano, Joseph B.},
   year={2026},
   month={December},
+  doi          = {10.5281/zenodo.24988415},
   howpublished={GitHub Repository: \url{https://github.com/THiiiRD-v1/oneiros-steering-atlas}}
 }
 ```
