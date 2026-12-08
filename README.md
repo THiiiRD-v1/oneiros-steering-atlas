@@ -1,151 +1,150 @@
-# Centered Semantic-Radius Invariance & Architectural Failure Modes Under Activation Steering
+# Oneiros Steering Atlas
 
-[![Preprint](https://img.shields.io/badge/Preprint-December%202026-b31b1b.svg)](paper/paper.tex)
-[![Models](https://img.shields.io/badge/Checkpoints-31%20Open--Weight%20(0.6B--14B)-2563eb.svg)](#1-scope--experimental-protocol)
-[![Paradigms](https://img.shields.io/badge/Architectures-10%20Paradigms-059669.svg)](#1-scope--experimental-protocol)
-[![Harness](https://img.shields.io/badge/Engine-Oneiros%20Loom%20v5.6.7-7c3aed.svg)](https://github.com/THiiiRD-v1/oneiros-loom)
-[![License: Code MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
-[![License: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
+### Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models
 
-> **Official research repository, raw telemetry (>2.1 MB JSONL), plotting code, and ArXiv LaTeX source** for:
->
-> **Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models**
-> *Joseph B. Tufano — Independent Research (Oneiros Loom Mechanistic Interpretability Atlas)*
+[![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
+[![Paper & Data: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
+[![Models Tested: 31](https://img.shields.io/badge/Checkpoints-31%20(0.6B%E2%80%9314B)-blue.svg)](data/)
+[![Paradigms: 10](https://img.shields.io/badge/Paradigms-10%20Architectures-teal.svg)](paper/paper.tex)
+[![Runtime: Oneiros Loom v5.6.7](https://img.shields.io/badge/Runtime-Oneiros%20Loom%20v5.6.7-purple.svg)](https://github.com/THiiiRD-v1/oneiros-loom)
 
-*Looking for the living Wake / NREM / REM interactive runtime engine? See the companion runtime repository: [`oneiros-loom`](https://github.com/THiiiRD-v1/oneiros-loom). This repository freezes the exact **v5.6.7** harness snapshot, datasets, and figures required to reproduce every table and claim in the paper verbatim.*
+> **Joseph B. Tufano** (`THiiiRD-v1`) · Independent Research — Oneiros Loom Mechanistic Interpretability Atlas · December 2026
 
----
+![Figure 1: Cross-Architecture Activation Steering Scaling Law](figures/round1/fig1_scaling_law.png)
 
-## Hero Figure: Cross-Architecture Scaling Law (18 Baseline Models)
-
-![Centered Semantic-Radius Invariance Across 18 Models](figures/round1/fig1_scaling_law.png)
-*Figure 1: Across a 14.5x range in effective per-token leverage (4.9%–70.4%), collapse occurs at a nearly invariant centered steering multiplier ($\alpha_{\text{crit}} \approx 1.0\text{–}2.0$, power-law slope $\beta = -0.028$, $R^2 = 0.0039$, $\text{CV} = 26.1\%$), whereas raw L2-norm normalization widens cross-model dispersion by $+85.0\%$ ($\text{CV} = 48.4\%$).*
+*Figure 1: Across a 14.5× range in effective per-token leverage (4.9%–70.4%), collapse occurs at a nearly invariant centered steering multiplier (α<sub>crit</sub> ≈ 1.0–2.0, power-law slope β = −0.028, R² = 0.0039, CV = 26.1%), whereas raw L2-norm normalization widens cross-model dispersion by +85.0% (CV = 48.4%).*
 
 ---
 
 ## Executive Summary: Five Core Empirical Discoveries
 
-1. **Centered Semantic-Radius Invariance (Figs 1, 7A, 8B):**
-   - Across an 18-model baseline atlas spanning a **14.5x** spread in per-token residual leverage (`4.9%–70.4%`), collapse occurs at a shared centered multiplier $\alpha_{\text{crit}} \approx 1.0\text{–}2.0$ ($\beta = -0.028$, $R^2 = 0.0039$, $\text{CV} = 26.1\%$), while naive L2-norm scaling worsens dispersion by **+85.0%** ($\text{CV} = 48.4\%$).
-   - Holding architecture strictly constant across a **23.3x parameter ladder** (`Qwen3 0.6B -> 14B`), $\alpha_{\text{crit}}$ stays flat ($\text{mean} = 1.11$, $\text{CV} = 15.8\%$, log-log slope $= -0.011$, $R^2 = 0.006$).
-   - Scaling four distinct paradigms to **12B–14B** (`OLMo-2-13B`, `gemma-3-12b`, `Nemotron-Nano-12B-v2`, `Ministral-3-14B`) tightens convergence further ($\text{mean} = 1.57$, **$\text{CV} = 10.6\%$**).
+Using **[Oneiros Loom v5.6.7](https://github.com/THiiiRD-v1/oneiros-loom)** with zero-prefill-drift **Mode C** generation-only hooks (`max_abs_diff = 0.000000` on prompt prefill) and strictly unbiased decoding (`repetition_penalty = 1.0`, `T = 0.75`, `top_p = 0.92`, `seed = 42`), we present a controlled cross-paradigm study across **31 unique open-weight checkpoints (0.6B–14B)** spanning **10 architectural paradigms**:
 
-2. **The Attention-Sink Wall vs. the Zero-Sink Club (Figs 2, 8A):**
-   - Softmax-attention Transformers concentrate up to **68.9x** residual norm energy on Token 0 (`Qwen3-0.6B` `68.92x`, `SmolLM3-3B` `66.56x`).
-   - Four architectural families (five Round-1 models) eliminate Token-0 sinks completely ($\le 1.0\times$): **Pure SSM** (`Falcon-Mamba-7B`, `0.70x`), **Mamba-2 Hybrids** (`Nemotron-Nano-9B-v2` `0.98x` $\to$ `12B-v2` `0.90x`; `Bamba-9B-v2` `0.98x`), **Gated DeltaNet** (`Crow-4B` `0.87x`; pure non-LoRA `Qwen3.5-4B` `0.85x`), and **Post-Norm + QK-Norm Dense** (`OLMo-2-7B` `0.28x` $\to$ `OLMo-2-13B` `0.23x`).
+1. **Centered Semantic-Radius Invariance (Figs. 1, 7A, 8B):**
+   * Across an 18-model baseline atlas spanning a **14.5×** spread in per-token residual leverage (`4.9%–70.4%`), collapse stays locked near **α<sub>crit</sub> ≈ 1.0–2.0** (**β = −0.028**, **R² = 0.0039**, **CV = 26.1%**). Naive L2-norm scaling (`p = α · L`) widens dispersion by **+85.0%** (**CV = 48.4%**).
+   * Invariance holds across a **23.3×** constant-architecture parameter ladder (`Qwen3 0.6B → 14B`: mean **α<sub>crit</sub> = 1.11**, **CV = 15.8%**, slope **−0.011**, **R² = 0.006**) and tightens further across four **12B–14B** cross-paradigm big siblings (mean **α<sub>crit</sub> = 1.57**, **CV = 10.6%**).
 
-3. **The 15-to-3 Subspace Inversion Law & Closed-Loop Autopsy (Figs 3, 5, 5B):**
-   - Under norm-matched random-orthogonal controls, on-manifold topic vectors disrupt **15/18** models harder than random static of identical L2 norm, while **3/18** invert (`OLMo-2-7B` `2.4x`, `LFM2-8B-A1B` `3.4x`, `ReLU^2` `AFM-4.5B` `1,181x`).
-   - **Falsifying Feedforward Norm Explosion:** Single-pass layer-by-layer Jacobian autopsies prove all six tested models damp off-manifold perturbations relative to on-manifold vectors on a single forward pass (`AFM-4.5B` final gain O/T $= 0.80\times$, 1-step KL O/T $= 0.94\times$). The **1,029.40x** 3-seed inversion is a **closed-loop autoregressive feedback bifurcation**—whereas Pure SSM acts as a step-1 off-manifold low-pass filter, suppressing **71%** of off-manifold logit shift on step 1 (`1-Step KL O/T = 0.29x`).
+2. **The Attention-Sink Wall vs. the Zero-Sink Club (Figs. 2, 8A):**
+   * Softmax-attention Transformers concentrate up to **68.9×** norm energy on Token 0, whereas four architectural families exhibit **zero attention sink** (`Token-0 / content norm ≤ 1.0×`): **Pure SSM** (`Falcon-Mamba-7B`, `0.70×`), **Mamba-2 hybrids** (`Nemotron-Nano-9B-v2` `0.98×` → `12B-v2` `0.90×`; `Bamba-9B-v2` `0.98×`), **Gated DeltaNet** (`Crow-4B` `0.87×`; pure non-LoRA `Qwen3.5-4B` `0.85×`), and **Post-Norm + QK-Norm dense Transformers** (`OLMo-2-7B` `0.28×` → `OLMo-2-13B` `0.23×`).
 
-4. **Species-Specific Collapse Taxonomy, 2D Depth Maps & Scale-Induced Anti-Looping (Figs 4, 6, 7A, 8):**
-   - Pure SSM (`Falcon-Mamba-7B`) logs **0% high-push lexical loops**, maintains an early-layer lucid shield (`>4.0` lucid at 15% depth, zero loop cells across 15%–50% depth), and occupies a high-transfer, low-PPL Goldilocks zone.
-   - Across all 360 depth $\times$ alpha cells in Figure 6, **Subword Fusion** occurs *exclusively* in mid-late Sparse-MoE routing layers (`OLMoE-1B-7B`, `LFM2-8B-A1B`).
-   - Scaling to **12B–14B** preserves $\alpha_{\text{crit}}$ while collapsing high-alpha lexical loop rates from `42%–50%` down to `0%–17%`.
+3. **The 15-to-3 Subspace Inversion Law & Closed-Loop Autopsy (Figs. 3, 5, 5B):**
+   * Under norm-matched random-orthogonal controls, on-manifold topic vectors disrupt **15 of 18** Round-1 models more strongly than random noise of identical L2 norm, while **3 architectures invert** (`OLMo-2-7B` `2.4×`, `LFM2-8B-A1B` `3.4×`, and ReLU² `AFM-4.5B` `1,181×`).
+   * **Single-pass Jacobian autopsies falsify feedforward norm explosion:** every tested inverter damps off-manifold perturbations relative to on-manifold vectors on a single forward pass (`AFM-4.5B` Final Gain O/T = `0.80×`, 1-Step KL O/T = `0.94×`), proving the **1,029.40×** 3-seed inversion is a **closed-loop autoregressive feedback bifurcation** — whereas Pure SSM (`Falcon-Mamba-7B`) filters **71%** of off-manifold logit shift on step 1 (`1-Step KL O/T = 0.29×`).
 
-5. **The Post-Training Semantic-Rails Law (Fig 7B–C):**
-   - Across three matched Base-vs-Instruct pairs (`Qwen3-4B`, `Qwen3-14B`, and Pure SSM `Falcon-Mamba-7B`), instruction tuning consistently boosts on-manifold selectivity (`Topic / 3-Seed Ortho @ alpha=2.15`) by **1.56x–2.24x** while tightening $\alpha_{\text{crit}}$ by **1.24x–2.23x** without altering static residual anatomy.
+4. **Species-Specific Collapse Taxonomy & 2D Depth Phase Maps (Figs. 4, 6, 8C):**
+   * **Pure SSM** logs **0.0%** high-push lexical looping, an **early-layer shield** (100% lucid past `α = 4.0` at 15% depth), and high-transfer low-PPL steering (`pull = 0.6827` at `7.36×` PPL).
+   * **Sparse-MoE** mid-late routing layers (`50%–67%` depth in `OLMoE-1B-7B` and `LFM2-8B-A1B`) uniquely enter a **Subword Fusion** regime absent from all dense and pure-SSM models.
+   * Scaling to **12B–14B** suppresses high-alpha loop attractors across paradigms (dropping from **42%–50%** down to **0%–17%**).
 
----
-
-## Headline Results at a Glance
-
-### Post-Training Semantic-Rails Law (Matched Base vs. Instruct Pairs)
-
-| Matched Pair | Paradigm & Scale | $\alpha_{\text{crit}}$ (Base $\to$ Inst) | Tightening | Topic / 3-Seed Ortho @ 2.15 | Selectivity Jump | High-Alpha Loop% |
-|---|---|---:|---:|---:|---:|---:|
-| **Qwen3-4B** | Dense GQA, 4B | 2.01 $\to$ **0.90** | **2.23x tighter** | 1.21x $\to$ **2.71x** | **2.24x sharper** | 8% $\to$ 42% |
-| **Qwen3-14B** | Dense GQA, 14B | 1.62 $\to$ **1.19** | **1.36x tighter** | 1.36x $\to$ **2.12x** | **1.56x sharper** | 17% $\to$ 8% |
-| **Falcon-Mamba-7B** | Pure SSM, 7B | 2.67 $\to$ **2.16** | **1.24x tighter** | 0.99x $\to$ **1.91x** | **1.93x sharper** | 25% $\to$ **0%** |
-
-### Cross-Paradigm Big-Sibling Validation (12B–14B)
-
-| Family (Little $\to$ Big) | Paradigm | Big Sensor | Sink (L $\to$ B) | PoolCoh (L $\to$ B) | $\alpha_{\text{crit}}$ (L $\to$ B) | Big Loop% | Topic/Ortho (R1 $\to$ Big) |
-|---|---|---|---:|---:|---:|---:|---:|
-| **OLMo-2-7B $\to$ 13B** | Post-Norm + QK-Norm | L26/40 | 0.28x $\to$ **0.23x** | 0.63 $\to$ **0.68** | 1.51 $\to$ **1.65** | **0%** | 0.41x $\to$ **1.05x** |
-| **gemma-3-4b $\to$ 12b** | 5:1 Sliding/Global | L30/48 | 6.91x $\to$ **10.22x** | 0.98 $\to$ **0.94** | 0.74 $\to$ **1.28** | **8%** | 2.20x $\to$ **0.08x** |
-| **Nemotron-9B $\to$ 12B-v2** | Mamba-2 Hybrid | L44/62 | 0.98x $\to$ **0.90x** | 0.74 $\to$ **0.76** | 1.74 $\to$ **1.70** | **8%** | 1.61x $\to$ **1.40x** |
-| **Ministral-3-8B $\to$ 14B** | Dense GQA (Mistral-3) | L26/40 | 40.32x $\to$ **26.04x** | 0.66 $\to$ **0.74** | 1.52 $\to$ **1.63** | **17%** | 1.45x $\to$ **0.85x** |
+5. **The Post-Training Semantic-Rails Law (Fig. 7B–C):**
+   * Across three matched **Base-vs-Instruct** checkpoint pairs (`Qwen3-4B`, `Qwen3-14B`, and Pure SSM `Falcon-Mamba-7B`), instruction tuning increases on-manifold subspace selectivity (`Topic / 3-Seed Ortho @ 2.15`) by **1.56×–2.24×** while tightening **α<sub>crit</sub>** by **1.24×–2.23×** without altering static Sink Ratio or Pooling Coherence.
 
 ---
 
-## 1. Scope & Experimental Protocol
+## 1. Visual Atlas Gallery (All 9 Figures)
 
-All 31 open-weight checkpoints (`0.6B–14B`) were evaluated in **native unquantized `bfloat16`** on NVIDIA L4 (24 GB) and A100-SXM4 (40 GB) GPUs under four strict controls:
+All figures are archived in both high-resolution `.png` and publication vector `.svg` formats inside `figures/`.
 
-- **Mode C Generation-Only Steering (`0.000000` prefill diff):** Hooks explicitly guard Step 0 (prompt prefill) and activate strictly during autoregressive decode steps ($t \ge 1$).
-- **Strictly Unbiased Sampling:** `repetition_penalty = 1.0`, `temperature = 0.75`, `top_p = 0.92`, `seed = 42`, `do_sample = True`.
-- **Thinking-Trace Isolation:** CoT reasoning tokens are suppressed via native template toggles or empty thinking-tag prefill so telemetry measures answer tokens directly.
-- **Centered Concept Vectors:** $v_{\text{centered}} = h_{\text{topic}} - \mu_{\text{base}}$, where $\mu_{\text{base}}$ is an 8-prompt decode-time neutral calibration baseline at ~2/3 depth (snapping to the nearest global-attention layer on sliding-window hybrids).
+| Figure | Campaign | Key Finding | Preview |
+| :--- | :--- | :--- | :--- |
+| **Fig. 1** | Round 1 (18 models) | Centered Semantic-Radius Invariance (`β = −0.028`, `CV = 26.1%` vs. `48.4%`) | [`fig1_scaling_law.png`](figures/round1/fig1_scaling_law.png) |
+| **Fig. 2** | Round 1 (18 models) | `1.0×` Attention-Sink Wall vs. 5-model Zero-Sink Club & anisotropy cones | [`fig2_residual_anatomy.png`](figures/round1/fig2_residual_anatomy.png) |
+| **Fig. 3** | Round 1 (18 models) | 15-to-3 Subspace Inversion Law (`Topic` vs. norm-matched `Ortho` at `p = 1.25`) | [`fig3_causal_ortho_control.png`](figures/round1/fig3_causal_ortho_control.png) |
+| **Fig. 4** | Round 1 (18 models) | Failure-Mode Taxonomy & Storm → Fridge Cross-Topic Transfer Goldilocks Zone | [`fig4_collapse_taxonomy.png`](figures/round1/fig4_collapse_taxonomy.png) |
+| **Fig. 5** | Round 2A (6 models) | Layer-by-layer single-pass Jacobian perturbation gain `G(l)` (falsifies explosion) | [`fig5_autopsy_jacobian.png`](figures/round2/fig5_autopsy_jacobian.png) |
+| **Fig. 5B** | Round 2A (6 models) | Single-pass Gain/KL damping vs. 3-seed 64-token closed-loop bifurcation (`1,029×`) | [`fig5b_autopsy_summary.png`](figures/round2/fig5b_autopsy_summary.png) |
+| **Fig. 6** | Round 2B (6 models) | 2D Depth (`15%–92%`) × Centered-α (`0–4.0`) Phase Maps (360 cells) | [`fig6_depth_phase_maps.png`](figures/round2/fig6_depth_phase_maps.png) |
+| **Fig. 7** | Round 2C (10 models) | `23.3×` Qwen3 Scale Ladder (`0.6B–14B`) & 3-Pair Base-vs-Instruct Semantic Rails | [`fig7_scale_and_controls.png`](figures/round2/fig7_scale_and_controls.png) |
+| **Fig. 8** | Big Siblings (4 models) | 12B–14B Cross-Paradigm Validation (`CV = 10.6%`, `OLMo-2-13B` `0.23×` sink, anti-looping) | [`fig8_big_siblings.png`](figures/round2/fig8_big_siblings.png) |
 
 ---
 
-## 2. Repository Layout
+## 2. Repository Structure
 
 ```text
 oneiros-steering-atlas/
-├── README.md                              # Project overview & reproduction guide
-├── CITATION.cff                           # One-click GitHub citation metadata
-├── LICENSE                                # MIT License
+├── README.md                                 # Project overview, discoveries & reproduction guide
+├── CITATION.cff                              # Machine-readable GitHub citation metadata
+├── LICENSE                                   # MIT License (code & scripts)
+├── LICENSE-DATA                              # CC BY 4.0 License (paper, figures & telemetry)
+├── requirements.txt                          # Python dependencies for plotting & GPU sweeps
+├── .gitignore
 ├── paper/
-│   ├── paper.tex                          # Compile-ready ArXiv / Overleaf LaTeX manuscript
-│   ├── references.bib                     # BibTeX bibliography (10 verified references)
-│   └── OVERLEAF_README.txt                # 60-second Overleaf & ArXiv upload instructions
+│   ├── paper.tex                             # Complete ArXiv/Overleaf LaTeX manuscript
+│   ├── references.bib                        # Verified BibTeX bibliography
+│   └── OVERLEAF_README.txt                   # 4-step Overleaf / pdfLaTeX build instructions
 ├── figures/
-│   ├── round1/                            # Figs 1–4 (.png + vector .svg)
-│   └── round2/                            # Figs 5, 5B, 6, 7, 8 (.png + vector .svg)
+│   ├── round1/                               # fig1–fig4 (.png + .svg)
+│   └── round2/                               # fig5, fig5b, fig6, fig7, fig8 (.png + .svg)
 ├── data/
-│   ├── round1/                            # scaling_runs.jsonl, scaling_anatomy.jsonl, scaling_summary.csv, atlas_stats_report.md
-│   ├── round2/                            # autopsy_*.jsonl, depth_phase_runs.jsonl, scale_control_*.jsonl, round2_stats_report.md
-│   └── big_siblings/                      # 12B–14B scale_control_*.jsonl, big_siblings_report.md
+│   ├── round1/
+│   │   ├── scaling_summary.csv               # 18-model Round-1 summary table
+│   │   ├── scaling_anatomy.jsonl             # Per-model residual anatomy & calibration stats
+│   │   ├── scaling_runs.jsonl                # 864 full Round-1 generation telemetry records
+│   │   └── atlas_stats_report.md             # Automated Round-1 statistical report
+│   ├── round2/
+│   │   ├── autopsy_jacobian.jsonl            # R2-A layer-by-layer single-pass gain & 1-step KL
+│   │   ├── autopsy_autoregressive.jsonl      # R2-A 3-seed 64-token autoregressive verification
+│   │   ├── depth_phase_runs.jsonl            # R2-B 360-cell Depth × Alpha phase sweeps
+│   │   ├── scale_control_anatomy.jsonl       # R2-C 10-model scale & Base/Instruct anatomy
+│   │   ├── scale_control_runs.jsonl          # R2-C full generation & 3-seed ortho telemetry
+│   │   └── round2_stats_report.md            # Automated Round-2 statistical report
+│   └── big_siblings/
+│       ├── scale_control_anatomy.jsonl       # 4-model 12B–14B big-sibling anatomy
+│       ├── scale_control_runs.jsonl          # 4-model 12B–14B generation & 3-seed ortho logs
+│       └── big_siblings_report.md            # Automated Big-Siblings statistical report
 ├── scripts/
-│   ├── steering_scaling_bench.py # Round-1 18-model benchmark runner
-│   ├── plot_scaling_atlas.py              # Regenerates Figs 1–4 + Round-1 stats report
-│   ├── round2_brutal_suite.py             # R2-A autopsy, R2-B 2D depth maps, R2-C scale & controls
-│   ├── plot_round2_atlas.py               # Regenerates Figs 5, 5B, 6, 7 + Round-2 stats report
-│   └── plot_big_siblings.py               # Regenerates Fig 8 + Big-Sibling paired report
+│   ├── steering_scaling_bench.py             # Round-1 18-model benchmark runner
+│   ├── plot_scaling_atlas.py                 # Regenerates Figs. 1–4 + Round-1 stats report
+│   ├── round2_brutal_suite.py                # R2-A, R2-B, R2-C & Big-Siblings GPU runner
+│   ├── plot_round2_atlas.py                  # Regenerates Figs. 5–7 + Round-2 stats report
+│   └── plot_big_siblings.py                  # Regenerates Fig. 8 + Big-Siblings report
 └── runtime/
-    └── wake_loop_v5_4.py                  # Frozen Oneiros Loom v5.6.7 multi-backbone steering harness
+    └── wake_loop_v5_4.py                     # Frozen Oneiros Loom v5.6.7 steering harness
 ```
 
 ---
 
 ## 3. Reproducing Figures & Benchmarks
 
-### Environment Setup
+### Fast CPU Reproduction of All 9 Figures (< 15 seconds)
+
+All plots and statistical reports can be regenerated directly from the archived JSONL logs on a standard CPU:
 
 ```bash
 pip install -r requirements.txt
-```
 
-### Regenerate All 9 Publication Figures Directly From Archived JSONL Logs (CPU, <15 Seconds)
-
-```bash
-# Round 1 Atlas (Figs 1–4)
+# Regenerate Round-1 Atlas (Figs. 1–4 + atlas_stats_report.md)
 python scripts/plot_scaling_atlas.py --in-dir data/round1
 
-# Round 2 Mechanistic Follow-Ups (Figs 5, 5B, 6, 7)
+# Regenerate Round-2 Atlas (Figs. 5, 5B, 6, 7 + round2_stats_report.md)
 python scripts/plot_round2_atlas.py --in-dir data/round2
 
-# Cross-Paradigm 12B–14B Big-Sibling Validation (Fig 8)
+# Regenerate Big-Siblings Validation (Fig. 8 + big_siblings_report.md)
 python scripts/plot_big_siblings.py --in-dir data/big_siblings --fig-dir figures/round2
 ```
 
-### Re-Run GPU Sweeps From Scratch (Requires CUDA GPU, 24–40 GB VRAM for Native `bfloat16`)
+### Re-Running GPU Sweeps (NVIDIA L4 24 GB or A100 40 GB)
+
+All models run in native `bfloat16` without quantization using the frozen harness in `runtime/wake_loop_v5_4.py`:
 
 ```bash
 # Example: Round-1 Pure Mamba-1 pilot
 python scripts/steering_scaling_bench.py --pilot --out-dir data/round1
 
 # Example: R2-A Downstream Autopsy on AFM-4.5B
-python scripts/round2_brutal_suite.py --exp autopsy --models arcee-ai/AFM-4.5B --out-dir data/round2
+python scripts/round2_brutal_suite.py --exp autopsy --models afm4.5b --out-dir data/round2
 
-# Example: R2-B 2D Depth x Centered-Alpha Phase Map on Falcon-Mamba-7B
-python scripts/round2_brutal_suite.py --exp depth --models tiiuae/falcon-mamba-7b-instruct --out-dir data/round2
+# Example: R2-B 2D Depth Phase Map on Pure SSM
+python scripts/round2_brutal_suite.py --exp depth --models mamba7b --out-dir data/round2
 
-# Example: R2-C Scale Ladder / Base-vs-Instruct / Big Siblings
-python scripts/round2_brutal_suite.py --exp scale --models allenai/OLMo-2-1124-13B-Instruct --out-dir data/big_siblings
+# Example: R2-C Base-vs-Instruct Pair (Qwen3-4B)
+python scripts/round2_brutal_suite.py --exp scale --models qwen3_4b_base,qwen3_4b --out-dir data/round2
 ```
+
+### Compiling the LaTeX Preprint
+
+See [`paper/OVERLEAF_README.txt`](paper/OVERLEAF_README.txt) for 4-step Overleaf or local `pdflatex` compilation using `paper/paper.tex`, `paper/references.bib`, and the 9 PNGs in `figures/`.
 
 ---
 
@@ -154,20 +153,25 @@ python scripts/round2_brutal_suite.py --exp scale --models allenai/OLMo-2-1124-1
 If you use this dataset, methodology, or codebase in your research, please cite:
 
 ```bibtex
-@misc{tufano2026semanticradius,
-  author       = {Tufano, Joseph B.},
-  title        = {Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models},
-  year         = {2026},
-  month        = dec,
-  note         = {Preprint, Oneiros Loom Mechanistic Interpretability Atlas},
-  url          = {https://github.com/THiiiRD-v1/oneiros-steering-atlas}
+@misc{tufano2026centered,
+  title={Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models},
+  author={Tufano, Joseph B.},
+  year={2026},
+  month={December},
+  howpublished={GitHub Repository: \url{https://github.com/THiiiRD-v1/oneiros-steering-atlas}}
 }
 ```
 
+*(GitHub's **"Cite this repository"** button in the right-hand sidebar also reads [`CITATION.cff`](CITATION.cff) directly.)*
+
 ---
 
-## 5. License
+## 5. License & Related Repositories
 
-- **Code & Scripts (`scripts/`, `runtime/`):** Released under the [MIT License](LICENSE).
-- **Manuscript, Figures & Benchmark Telemetry (`paper/`, `figures/`, `data/`):** Released under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-DATA).
-- **Upstream Models:** Open-weight checkpoints remain subject to their respective licenses on Hugging Face.
+* **Code & Scripts (`scripts/`, `runtime/`):** Released under the [MIT License](LICENSE).
+* **Manuscript, Figures & Benchmark Telemetry (`paper/`, `figures/`, `data/`):** Released under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-DATA).
+* **Upstream Models:** Open-weight checkpoints remain subject to their respective licenses on Hugging Face.
+
+**Companion Repositories by `THiiiRD-v1`:**
+* **[Oneiros Loom (`THiiiRD-v1/oneiros-loom`)](https://github.com/THiiiRD-v1/oneiros-loom)** — Interactive native-PyTorch runtime, live telemetry, Mode C steering, NREM/REM cycles, and 1,473/1,473 cross-architecture regression suite.
+* **[Project Lighthouse (`THiiiRD-v1/project-lighthouse`)](https://github.com/THiiiRD-v1/project-lighthouse)** — Model-agnostic plain-text governance and archival-hygiene protocol informing Oneiros Loom's Gatekeeper.
