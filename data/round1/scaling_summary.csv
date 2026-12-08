@@ -1,0 +1,19 @@
+model_id,paradigm,family,model_type,sensor_layer,sink_ratio,pooling_coherence,posthoc_gap,gentime_gap,cal_leverage_pct,crit_alpha_mean,crit_push_mean,dominant_collapse_mode,topic_ppl_ratio_125,ortho_ppl_ratio_125,tok_per_sec,total_runs
+tiiuae/falcon-mamba-7b-instruct,"Pure SSM (Mamba-1, 0% Attn)",SSM-Pure,falcon_mamba,L42/64,0.7005,0.8027,0.9314,0.736,52.21,2.389,1.017,semantic_drift,6.28,1.99,8.27,48
+arcee-ai/AFM-4.5B,Dense Transformer (ReLU^2),Dense-ReLU2,arcee,L24/36,2.4831,0.9119,-1.5279,0.8832,4.86,4.527,0.2,loop_attractor,11.53,13625.17,22.93,48
+EleutherAI/pythia-2.8b,Parallel Attn Transformer (GPT-NeoX),Dense-Parallel,gpt_neox,L21/32,2.9928,0.9101,1.4215,0.1398,15.04,1.954,0.267,loop_attractor,1.17,1.03,36.62,48
+allenai/OLMoE-1B-7B-0125-Instruct,"Pure Sparse MoE (64-exp, 16L)",MoE-Pure,olmoe,L10/16,43.0213,0.6672,0.7963,0.5843,41.13,1.539,0.6,loop_attractor,149.12,52.37,27.23,48
+LiquidAI/LFM2-8B-A1B,Liquid Gated-Conv + Sparse MoE,Conv-MoE,lfm2_moe,L16/24,11.7491,0.7056,1.0091,0.6621,32.75,1.689,0.533,semantic_drift,218.63,754.0,23.67,48
+mistralai/Ministral-3-8B-Instruct-2512-BF16,Multimodal VLM Transformer,Dense-VLM,ministral3,L22/34,40.3155,0.6577,0.7462,0.6879,51.46,1.683,0.8,semantic_drift,15.55,10.69,14.3,48
+Crownelius/Crow-4B-Opus-4.6-Distill-Heretic_Qwen3.5,Gated DeltaNet Hybrid (Linear+Full),DeltaNet-Hybrid,qwen3_5_text,L20/32,0.8711,0.7563,0.8949,0.6974,59.42,1.607,0.867,loop_attractor,6.83,4.06,10.97,48
+ibm-ai-platform/Bamba-9B-v2,Sequential Mamba-2 Hybrid SSM,SSM-Hybrid,bamba,L19/32,0.9847,0.68,0.7804,0.9369,67.74,2.309,1.433,loop_attractor,1.55,1.34,11.77,48
+tiiuae/Falcon-H1-7B-Instruct,Parallel Mamba-2 + Attention,SSM-Hybrid,falcon_h1,L29/44,14.9489,0.8869,0.8015,0.6725,35.35,2.066,0.667,loop_attractor,161.98,102.87,8.45,48
+Zyphra/Zamba2-7B-instruct,Shared-Attention Mamba-2 (81L),SSM-Hybrid,zamba2,L54/81,4.2202,0.7945,0.7893,0.7173,51.08,1.969,0.95,loop_attractor,7.75,2.27,7.32,48
+ibm-granite/granite-4.0-h-tiny,Triple Hybrid (Mamba-2+Attn+MoE),SSM-MoE-Hybrid,granitemoehybrid,L26/40,38.1289,0.8544,0.8073,0.8384,41.1,2.17,0.867,semantic_drift,17.65,4.66,10.13,48
+allenai/OLMo-2-1124-7B-Instruct,Post-Norm + QK-Norm Dense,Dense-PostNorm,olmo2,L21/32,0.2835,0.6313,0.7749,0.6997,62.0,1.767,0.95,semantic_drift,11.35,27.5,15.96,48
+gghfez/gemma-3-4b-novision,5:1 Sliding/Global Hybrid Attn,Dense-HybridAttn,gemma3_text,L24/34,6.9065,0.9821,0.7318,0.9766,12.31,2.161,0.267,loop_attractor,7.46,3.39,14.47,48
+HuggingFaceTB/SmolLM3-3B,NoPE Hybrid Positional Dense,Dense-NoPE,smollm3,L24/36,66.5616,0.6797,0.7915,0.7633,70.44,1.463,0.95,semantic_drift,10.94,4.68,23.0,48
+Qwen/Qwen3-4B-Instruct-2507,Standard GQA Dense (Qwen3),Dense-GQA,qwen3,L24/36,41.7804,0.8113,0.863,0.6548,48.71,1.047,0.467,loop_attractor,84.4,21.84,17.36,48
+NousResearch/Hermes-2-Pro-Mistral-7B,Standard GQA Dense (Mistral),Dense-GQA,mistral,L21/32,22.1031,0.617,0.8019,0.8026,44.54,1.768,0.733,loop_attractor,7427.87,6536.59,16.02,48
+NousResearch/Hermes-3-Llama-3.1-8B,Standard GQA Dense (Llama-3.1),Dense-GQA,llama,L21/32,27.6064,0.6759,0.8431,0.7295,44.08,1.974,0.867,loop_attractor,10.7,4.07,15.33,48
+nvidia/NVIDIA-Nemotron-Nano-9B-v2,Mamba-2 Hybrid Reasoning,SSM-Hybrid,nemotron_h,L40/56,0.9817,0.7415,0.4912,0.6708,53.55,1.964,0.933,loop_attractor,8.52,5.29,13.35,48

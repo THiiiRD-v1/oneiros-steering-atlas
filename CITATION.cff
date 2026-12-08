@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this dataset, methodology, or codebase in your research, please cite this work as below."
+title: "Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models"
+type: software
+authors:
+  - family-names: "Tufano"
+    given-names: "Joseph B."
+date-released: "2026-12-08"
+version: "1.0.0"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/THiiiRD-v1/oneiros-steering-atlas"
+keywords:
+  - mechanistic-interpretability
+  - activation-steering
+  - representation-engineering
+  - state-space-models
+  - mamba
+  - mixture-of-experts
+  - deltanet
+  - attention-sinks
+abstract: >-
+  A controlled cross-paradigm mechanistic interpretability study of inference-time
+  activation steering across 31 open-weight language models (0.6B-14B) spanning 10
+  architectural paradigms under zero-prefill-drift Mode C hooks and strictly unbiased
+  sampling (repetition_penalty=1.0).

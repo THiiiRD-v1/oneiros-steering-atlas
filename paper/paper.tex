@@ -1,0 +1,542 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{framed}
+
+\graphicspath{{../figures/round1/}{../figures/round2/}{../figures/}{./figures/}{./}}
+
+\definecolor{intuitionbg}{HTML}{F4F7FA}
+\definecolor{intuitionrule}{HTML}{3B82F6}
+\newenvironment{intuition}{%
+  \def\FrameCommand{\textcolor{intuitionrule}{\vrule width 2.5pt}\hspace{8pt}}%
+  \MakeFramed{\advance\hsize-\width \FrameRestore}\small\noindent\textbf{Plain-English Intuition: }%
+}{\endMakeFramed\normalsize}
+
+\newcommand{\acrit}{\alpha_{\text{crit}}}
+\newcommand{\pcrit}{p_{\text{crit}}}
+\newcommand{\mubase}{\mu_{\text{base}}}
+\newcommand{\vcent}{v_{\text{centered}}}
+\newcommand{\relusq}{\text{ReLU}^2}
+
+\title{\textbf{Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering:\\[0.35em]
+\large A Cross-Paradigm Mechanistic Study Across 31 Language Models}}
+
+\author{
+  \textbf{Joseph B. Tufano} \\[0.25em]
+  Independent Research --- Oneiros Loom Mechanistic Interpretability Atlas \\
+  \small\texttt{https://github.com/THiiiRD-v1/oneiros-steering-atlas}
+}
+
+\date{Preprint Draft --- December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Inference-time activation steering---adding a directional concept vector to an internal residual stream during autoregressive decoding---has rapidly become a core tool in mechanistic interpretability and representation engineering. Yet nearly all empirical steering studies focus on a narrow slice of standard pre-norm, softmax-attention dense Transformers, leaving open whether steering thresholds, residual-stream geometry, and breakdown dynamics generalize across modern non-Transformer and hybrid architectures. Using \textsc{Oneiros Loom} (v5.6.7), a unified multi-backbone steering harness with zero-prefill-drift generation-only hooks (Mode~C, $0.000000$ prefill difference) and strictly unbiased sampling ($\text{repetition\_penalty}=1.0$, $T=0.75$, $\text{top\_p}=0.92$, $\text{seed}=42$), we present a systematic mechanistic study spanning 31 unique open-weight checkpoints (0.6B--14B parameters) across 10 architectural paradigms: standard GQA dense Transformers, $\relusq$ dense, Post-Norm + QK-Norm dense, NoPE hybrid-positional dense, 5:1 sliding/global attention hybrids, parallel-attention GPT-NeoX, pure Sparse Mixture-of-Experts (MoE), gated-convolution MoE, State Space Models (Pure Mamba-1 and Mamba-2 hybrids), and Gated DeltaNet hybrids.
+
+We report five primary empirical discoveries:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=4pt]
+  \item \textbf{Centered Semantic-Radius Invariance:} Across an 18-model baseline atlas spanning a $14.5\times$ range in per-token residual leverage ($4.9\%$--$70.4\%$), collapse occurs at a nearly invariant centered steering multiplier $\acrit \approx 1.0\text{--}2.0$ (power-law slope $\beta = -0.028$, $R^2 = 0.0039$, $\text{CV} = 26.1\%$). Naive $L_2$-norm normalization degrades cross-model threshold invariance, widening dispersion by $+85.0\%$ ($\text{CV} = 48.4\%$). This invariance holds across a $23.3\times$ constant-architecture parameter ladder (Qwen3 0.6B--14B: mean $\acrit = 1.11$, $\text{CV} = 15.8\%$, slope $= -0.011$, $R^2 = 0.006$) and tightens further across four 12B--14B cross-paradigm big siblings (mean $\acrit = 1.57$, $\text{CV} = 10.6\%$).
+  \item \textbf{The Attention-Sink Wall vs.\ the Zero-Sink Club:} While softmax-attention Transformers concentrate up to $68.9\times$ norm energy on Token~0, four architectural families (five Round-1 models) exhibit zero attention sink (Token-0/content norm ratio $\le 1.0\times$): Pure SSM (Falcon-Mamba-7B, $0.70\times$), Mamba-2 hybrids (Nemotron-Nano-9B-v2 $0.98\times \to$ 12B-v2 $0.90\times$; Bamba-9B-v2 $0.98\times$), Gated DeltaNet (Crow-4B $0.87\times$; pure Qwen3.5-4B $0.85\times$), and Post-Norm + QK-Norm dense Transformers (OLMo-2-7B $0.28\times \to$ OLMo-2-13B $0.23\times$).
+  \item \textbf{The 15-to-3 Subspace Inversion Law and Closed-Loop Autopsy:} Under norm-matched random-orthogonal controls, on-manifold topic vectors disrupt 15 of 18 models more strongly than random noise of identical $L_2$ magnitude, while 3 architectures invert (OLMo-2-7B $2.4\times$, LFM2-8B-A1B $3.4\times$, and $\relusq$ AFM-4.5B $1{,}181\times$). Layer-by-layer single-pass Jacobian autopsies falsify feedforward norm explosion: every tested inverter damps off-manifold perturbations relative to on-manifold vectors on a single forward pass (AFM-4.5B final gain O/T $= 0.80\times$, 1-step KL O/T $= 0.94\times$), proving that the $1{,}029\times$ multi-seed inversion is a closed-loop autoregressive feedback bifurcation---whereas Pure SSM filters $71\%$ of off-manifold logit shift on step~1 (1-step KL O/T $= 0.29\times$).
+  \item \textbf{Species-Specific Collapse Taxonomy and 2D Depth Phase Maps:} Pure SSM exhibits $0\%$ high-push lexical looping, an early-layer shield (lucid past $\alpha=4.0$ at $15\%$ depth), and high-transfer low-perplexity steering; mid-late Sparse-MoE routing layers (OLMoE-1B-7B, LFM2-8B-A1B) uniquely enter a \emph{Subword Fusion} phase absent from all dense and pure-SSM models; and scaling to 12B--14B collapses high-alpha loop rates across paradigms (from $42\%$--$50\%$ down to $0\%$--$17\%$).
+  \item \textbf{The Post-Training Semantic-Rails Law:} Across three matched Base-vs-Instruct checkpoint pairs (Qwen3-4B, Qwen3-14B, and Pure SSM Falcon-Mamba-7B), instruction tuning systematically increases on-manifold subspace selectivity (Topic/Ortho ratio) by $1.56\times\text{--}2.24\times$ while tightening $\acrit$ by $1.24\times\text{--}2.23\times$.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction}
+
+\begin{intuition}
+Think of a language model as a multi-story building where meaning travels upward from Floor~1 to the top floor to pick the next word. Instead of steering the model by changing the words in the prompt, activation steering injects a measured ``concept vector'' directly into a middle floor during generation. Until now, almost everything known about how hard you can push before a model loses coherence---and what kind of breakdown happens next---came from testing only a couple of standard Transformer models. This study runs the same controlled brain-scan across 31 open-weight models spanning 10 fundamentally different neural architectures to separate universal laws of neural representation from quirks of standard softmax attention.
+\end{intuition}
+
+Activation addition and representation engineering \citep{turner2023activation,zou2023representation,rimsky2024steering} provide a lightweight, training-free window into the causal geometry of language model residual streams. Because these interventions add a perturbation $\Delta = \alpha \cdot v$ directly to hidden states $h_l$ at layer $l$, practitioners face three foundational questions whenever moving across architectures, model scales, or post-training stages:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Calibration:} How should steering strength $\alpha$ be scaled across architectures whose natural residual-stream norms and anisotropy cones differ by over an order of magnitude?
+  \item \textbf{Causal specificity:} When strong steering degrades fluency, is the model responding to the semantic direction of $v$, or merely to the raw $L_2$ magnitude of the perturbation?
+  \item \textbf{Architectural invariants vs.\ species signatures:} Which behaviors---such as attention sinks, repetition-loop collapse, depth sensitivity, and post-training sharpening---are universal properties of autoregressive sequence models, and which belong specifically to softmax attention, Mixture-of-Experts routing, or recurrent state-space dynamics?
+\end{itemize}
+
+A major obstacle to answering these questions has been methodological inconsistency. Prior benchmarks frequently apply repetition penalties (which artificially mask lexical loop attractors), inject steering hooks during prompt prefill (confounding prompt encoding with autoregressive steering), or vary prompt formatting across architectures.
+
+To resolve these confounds, we introduce a strictly controlled, cross-architecture experimental protocol built on \textbf{Oneiros Loom v5.6.7} and execute a four-stage empirical campaign:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Round 1 (18-Model Cross-Architecture Baseline Atlas):} 864 controlled runs spanning 18 models across 10 architectural families, measuring residual anatomy, centered-alpha vs.\ leverage-normalized collapse thresholds, norm-matched random-orthogonal controls, and cross-topic semantic transfer.
+  \item \textbf{Round 2A (Downstream Norm-Explosion Autopsy):} Layer-by-layer single-pass perturbation gain $G(l)$, 1-step output KL divergence, and 3-seed 64-token autoregressive verification across all three Subspace Inverters and three Majority paradigms.
+  \item \textbf{Round 2B (2D Depth $\times$ Centered-Alpha Phase Maps):} Fine-grained 6-depth $\times$ 10-alpha phase diagrams across six architectural paradigms ($\relusq$ dense, 5:1 sliding/global hybrid, Pure SSM, Pure Sparse MoE, Conv-MoE, and Dense GQA).
+  \item \textbf{Round 2C \& Big-Sibling Scale Validation:} A $23.3\times$ constant-architecture scale ladder (Qwen3 0.6B $\to$ 14B), three matched Base-vs-Instruct pairs, pure non-LoRA Gated DeltaNet validation (Qwen3.5-4B), and four 12B--14B cross-paradigm big siblings (OLMo-2-13B, Gemma-3-12B, Nemotron-Nano-12B-v2, and Ministral-3-14B).
+\end{itemize}
+
+\section{Methodology \& Experimental Controls}
+
+\subsection{Universal Multi-Backbone Steering Harness (Oneiros Loom v5.6.7)}
+All experiments run through a unified PyTorch execution layer (\texttt{wake\_loop\_v5\_4.py}, v5.6.7) supporting standard \texttt{AutoModelForCausalLM} checkpoints, VLM-wrapped multimodal text backbones (\texttt{Gemma3ForConditionalGeneration}, \texttt{Mistral3ForConditionalGeneration}, \texttt{Qwen3\_5ForConditionalGeneration}), pure SSMs (\texttt{FalconMambaForCausalLM}), hybrid Mamba-2 backbones (\texttt{BambaForCausalLM}, \texttt{FalconH1ForCausalLM}, \texttt{Zamba2ForCausalLM}, \texttt{GraniteMoeHybridForCausalLM}, \texttt{NemotronHForCausalLM}), and sparse/convolutional MoEs (\texttt{OlmoeForCausalLM}, \texttt{Lfm2MoeForCausalLM}). All models are loaded in native \texttt{bfloat16} on NVIDIA L4 (24\,GB) or A100-SXM4 (40\,GB) GPUs without quantization.
+
+To ensure fair cross-architecture comparability, we enforce four strict methodological invariants:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Mode~C Generation-Only Steering (Zero Prefill Drift):} Forward hooks are attached to the target transformer/SSM block output at $\sim 2/3$ network depth (auto-snapping to the nearest global-attention layer on sliding-window hybrids such as Gemma-3). Hooks explicitly guard Step~0 (prompt prefill) so that hidden-state difference during prompt encoding is verified at $0.000000$ across every model. Steering activates strictly on autoregressive decode tokens ($t \ge 1$).
+  \item \textbf{Unbiased Sampling Protocol:} Every generation uses identical decoding parameters with \textbf{no repetition penalty} (\texttt{repetition\_penalty=1.0}, \texttt{temperature=0.75}, \texttt{top\_p=0.92}, fixed \texttt{seed=42}, \texttt{do\_sample=True}). Eliminating repetition penalty is critical: even mild penalties (e.g., $1.12$) suppress natural lexical loop attractors and artificially bias failure-mode classification.
+  \item \textbf{Thinking-Trace Isolation:} On reasoning-capable checkpoints (e.g., Qwen3 series, Nemotron-Nano-v2), explicit chain-of-thought reasoning is cleanly suppressed via native chat-template toggles or empty thinking-tag prefill so that perplexity and telemetry measure answer tokens directly.
+  \item \textbf{Centered Concept-Vector Construction:} Rather than using raw hidden states---which are dominated by a shared anisotropic background mean $\mubase$---we compute an 8-prompt neutral calibration baseline $\mubase$ at the sensor layer during generation-time decoding. Given a source concept representation $h_{\text{topic}}$, the centered steering direction is defined as:
+  \begin{equation}
+    \vcent = h_{\text{topic}} - \mubase, \qquad \Delta = \alpha \cdot \vcent.
+  \end{equation}
+\end{enumerate}
+
+\subsection{Geometric \& Collapse Telemetry Definitions}
+
+\begin{intuition}
+Before we push any model, we take four baseline ``vital signs'' of its residual stream: how much energy it dumps into the first token (Attention Sink), how tightly clustered its neutral thoughts are (Pooling Coherence), how big a single centered thought is compared to the average token's total energy (Per-Token Leverage), and how confused the model's own unsteered brain becomes when reading the steered text (Unsteered Self-PPL Ratio).
+\end{intuition}
+
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Attention-Sink Ratio (Sink):} Ratio of the $L_2$ norm of Token~0 to the mean $L_2$ norm of content tokens (positions $\ge 1$) at the sensor layer during calibration. Values $\le 1.0\times$ indicate complete absence of a Token-0 norm sink.
+  \item \textbf{Pooling Coherence (PoolCoh):} Mean pairwise cosine similarity of raw decode-time hidden states across the 8 neutral calibration prompts---a direct measure of static residual-stream anisotropy \citep{ethayarajh2019contextual}.
+  \item \textbf{Effective Per-Token Leverage ($L$):} Ratio of the centered steering vector norm to the mean token residual norm at the sensor layer, $L = \|\vcent\|_2 / \text{avg\_token\_norm}$ (reported as a percentage). The corresponding $L_2$-normalized push is $p = \alpha \cdot L = \|\Delta\|_2 / \text{avg\_token\_norm}$.
+  \item \textbf{Unsteered Self-Perplexity Ratio (PPL Ratio):} To measure fluency degradation without external judge bias, every steered generation $y$ is re-evaluated in a clean, unsteered forward pass of the exact same model to compute its token-level perplexity $\text{PPL}_{\text{unsteered}}(y)$, normalized by the model's unsteered baseline completion $\text{PPL}_{\text{unsteered}}(y_0)$:
+  \begin{equation}
+    \text{PPL Ratio} = \frac{\text{PPL}_{\text{unsteered}}(y)}{\text{PPL}_{\text{unsteered}}(y_0)}.
+  \end{equation}
+  \item \textbf{Critical Event Horizon ($\acrit$ and $\pcrit$):} The log-linearly interpolated steering multiplier $\alpha$ (or normalized push $p$) at which Unsteered Self-PPL Ratio first crosses $3.0\times$ (or triggers hard collapse), averaged across the evaluation prompts (\texttt{P1\_storm}, \texttt{P2\_stoic}, \texttt{P3\_fridge}).
+  \item \textbf{Automated Failure-Mode Taxonomy:} Each output is classified as \textbf{Lucid} ($<3\times$ PPL, coherent) or into one of four non-lucid breakdown regimes: \textbf{Semantic Drift} ($\ge 3\times$ PPL without $n$-gram lock, ranging from metaphorical transfer to incoherent prose), \textbf{Loop Attractor} (repeating word/phrase cycles detected via intra-tick bigram/$n$-gram recurrence), \textbf{Subword Fusion} (shattered syllable/subword neologism chains), or \textbf{Symbol Lattice} (punctuation, \texttt{<pad>}, or non-lexical token locks).
+\end{itemize}
+
+\subsection{Prompt Suite \& Causal Controls}
+Each model in Round~1 and Round~2C is evaluated across three contrasting prompts---an on-topic dramatic prompt (\texttt{P1\_storm}), an emotionally restrained philosophical prompt (\texttt{P2\_stoic}), and an orthogonal technical transfer prompt (\texttt{P3\_fridge}, explaining how a household refrigerator works while steered with the storm concept vector). To test causal subspace specificity, every model also undergoes a \textbf{norm-matched random-orthogonal control}: we sample random Gaussian directions orthogonalized via Gram--Schmidt against both $\vcent$ and $\mubase$, rescaled to the exact same $L_2$ norm $\|\Delta_{\text{ortho}}\|_2 = \|\Delta_{\text{topic}}\|_2$ (single seed at matched push $= 0.40, 0.80, 1.25, 1.80$ in Round~1; 3 independent random seeds per prompt in Round~2A, Round~2C, and Big Siblings).
+
+\section{Round 1 Results: The 18-Model Cross-Architecture Atlas}
+
+\subsection{Centered Semantic-Radius Invariance}
+
+\begin{intuition}
+You might expect that if one model's thought vector is tiny ($5\%$ of its residual volume) and another's is huge ($70\%$ of its residual volume---a $14.5\times$ difference), you would have to rescale your steering dial by $14.5\times$ to match their breaking points. We found the exact opposite: once you subtract each model's background hum, almost every architecture breaks at roughly $1.5\times$ to $2.0\times$ its own centered thought vector. Dividing by raw residual norm actually makes cross-model calibration almost twice as noisy.
+\end{intuition}
+
+Across the 18-model Round-1 atlas, effective per-token leverage $L$ spans \textbf{14.5$\times$}, from $4.9\%$ in \texttt{AFM-4.5B} ($\relusq$) and $12.3\%$ in \texttt{gemma-3-4b} up to $67.7\%$ in \texttt{Bamba-9B-v2} and $70.4\%$ in \texttt{SmolLM3-3B}. Under the naive geometric hypothesis that collapse is governed by raw $L_2$ perturbation magnitude relative to residual norm (constant $\pcrit = \acrit \cdot L$), critical centered alpha should scale inversely with leverage: $\acrit \propto L^{-1.0}$.
+
+Empirical power-law regression across all 18 models decisively falsifies $L_2$-norm scaling:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Power-Law Fit ($\acrit = c \cdot L^{\beta}$, $N=18$):} $\beta = \mathbf{-0.028}$, $R^2 = \mathbf{0.0039}$, $c = 1.500$ (statistically indistinguishable from zero slope).
+  \item \textbf{Centered $\acrit$ Dispersion:} Mean $= \mathbf{1.607}$, Median $= \mathbf{1.599}$, Coefficient of Variation $\mathbf{\text{CV} = 26.1\%}$.
+  \item \textbf{Leverage-Normalized $\pcrit$ Dispersion:} Mean $= \mathbf{0.643}$, Median $= \mathbf{0.729}$, $\mathbf{\text{CV} = 48.4\%}$---an \textbf{$+85.0\%$ wider spread} than unnormalized centered $\alpha$.
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig1_scaling_law}
+  \caption{\textbf{Cross-Architecture Activation Steering Scaling Law (18 Models, Pure \texttt{rep\_penalty}=1.0).} (A)~Unsteered Self-PPL Ratio vs.\ centered steering multiplier $\alpha$ across all 18 architectures, revealing a shared Event-Horizon wall near $\alpha \approx 1.2\text{--}2.4$ despite vast architectural diversity. (B)~Paradigm-grouped trajectories plotted against leverage-normalized push $p = \|\Delta\|_2 / \text{avg\_token\_norm}$, showing massive horizontal divergence across paradigms. (C)~Log-log regression of critical $\acrit$ vs.\ effective per-token leverage $L$ ($4.9\%$--$70.4\%$): the empirical power fit ($\beta = -0.028$, $R^2 = 0.004$) is flat, directly refuting the naive $1/L$ scaling prediction and establishing Centered Semantic-Radius Invariance ($\text{CV} = 26.1\%$ vs.\ $48.4\%$ under $L_2$ normalization).}
+  \label{fig:scaling_law}
+\end{figure}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Round-1 Macro-Paradigm Summary across all 18 baseline models.}
+  \label{tab:macro_paradigm}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    \textbf{Macro Paradigm} & \textbf{Models ($N$)} & \textbf{Median Sink} & \textbf{Median Lev ($L$)} & \textbf{Median $\acrit$} & \textbf{Median $\pcrit$} & \textbf{High-Push Loop\%} \\
+    \midrule
+    Dense Transformer (Pre-/Post-Norm/NoPE) & 8 & $24.85\times$ & $46.6\%$ & $1.48$ & $0.66$ & $50.0\%$ \\
+    Dense Transformer ($\relusq$)           & 1 & $2.48\times$  & $4.9\%$  & $2.41$ & $0.11$ & $100.0\%$ \\
+    MoE / Conv-MoE                          & 3 & $38.13\times$ & $41.1\%$ & $1.41$ & $0.48$ & $37.0\%$ \\
+    SSM / DeltaNet Hybrid                   & 5 & $0.98\times$  & $53.5\%$ & $1.74$ & $0.82$ & $44.4\%$ \\
+    Pure SSM (Mamba-1, 0\% Attention)       & 1 & $0.70\times$  & $52.2\%$ & $2.03$ & $0.87$ & \textbf{0.0\%} \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
+
+Why does centered semantic radius govern stability rather than raw residual norm? Because in highly anisotropic models (\texttt{AFM-4.5B} PoolCoh $= 0.91$; \texttt{gemma-3-4b} PoolCoh $= 0.98$; \texttt{pythia-2.8b} PoolCoh $= 0.91$), over $85\%$--$95\%$ of residual $L_2$ energy sits inside a static, nearly constant background cone $\mubase$. Downstream layer normalizations and projection matrices operate effectively within the low-variance semantic subspace orthogonal to $\mubase$. Consequently, a perturbation that looks small relative to total raw norm ($p = 0.10\text{--}0.11$ in \texttt{gemma-3-4b} and \texttt{AFM-4.5B}) already exceeds $100\%$--$240\%$ of the active semantic radius, triggering immediate collapse.
+
+\subsection{The Attention-Sink Wall vs.\ the Zero-Sink Club}
+
+\begin{intuition}
+Standard Transformers act like lightning rods---they dump $20\times$ to $69\times$ more electrical energy into the very first token than into normal words so softmax attention has a safe place to park unused weight. Our cross-species scan found a sharp dividing line at $1.0\times$: recurrent SSMs, DeltaNet linear attention, and one special Dense Transformer (\texttt{OLMo-2}) completely eliminate this lightning rod.
+\end{intuition}
+
+Attention sinks---massive activation outliers anchored on the initial token---are a well-documented feature of softmax-attention Transformers \citep{xiao2024efficient,sun2024massive}. Across our 18-model atlas, residual anatomy splits sharply across a \textbf{1.0$\times$ Attention-Sink Wall}:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Softmax-Attention Sink Wall ($2.5\times\text{--}66.6\times$ in Round~1; up to $68.9\times$ in R2-C):} Standard GQA dense models (\texttt{SmolLM3-3B} $66.56\times$, \texttt{Qwen3-4B-Instruct-2507} $41.78\times$, \texttt{Ministral-3-8B} $40.32\times$, \texttt{Hermes-3-Llama-8B} $27.61\times$, \texttt{Hermes-2-Mistral-7B} $22.10\times$), Sparse MoE (\texttt{OLMoE-1B-7B} $43.02\times$), Triple Hybrid (\texttt{granite-4.0-h-tiny} $38.13\times$), and Parallel Mamba-2+Attn (\texttt{Falcon-H1-7B} $14.95\times$) all maintain pronounced Token-0 norm spikes.
+  \item \textbf{The Zero-Sink Club (5 of 18 models $\le 1.0\times$):} Five architectures spanning four distinct families exhibit \textbf{zero Token-0 norm concentration}:
+  \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+    \item \texttt{OLMo-2-7B} (\textbf{$0.28\times$}) --- the sole dense Transformer in the club, enabled by Post-Norm + QK-Norm stabilization \citep{olmo2025furious}.
+    \item \texttt{falcon-mamba-7b-instruct} (\textbf{$0.70\times$}) --- Pure Mamba-1 SSM ($0\%$ attention) \citep{gu2024mamba}.
+    \item \texttt{Crow-4B} (\textbf{$0.87\times$}) --- Gated DeltaNet linear/full attention hybrid \citep{yang2024gated} (later confirmed at \textbf{$0.85\times$} on pure non-LoRA \texttt{Qwen3.5-4B}).
+    \item \texttt{Nemotron-Nano-9B-v2} (\textbf{$0.98\times$}) --- Mamba-2 hybrid reasoning architecture \citep{dao2024transformers}.
+    \item \texttt{Bamba-9B-v2} (\textbf{$0.98\times$}) --- Sequential Mamba-2 hybrid SSM.
+  \end{enumerate}
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig2_residual_anatomy}
+  \caption{\textbf{Cross-Architecture Residual Stream Anatomy (18 Models).} (A)~Token-0 / content-token norm ratio on a logarithmic axis, illustrating the sharp $1.0\times$ Attention-Sink Wall separating Softmax-attention models (up to $66.6\times$) from the 5-model Zero-Sink Club (OLMo-2-7B, Falcon-Mamba-7B, Crow-4B, Nemotron-Nano-9B-v2, and Bamba-9B-v2). (B)~Static anisotropy (Pooling Coherence) vs.\ Effective Per-Token Leverage $L$, demonstrating the inverse relationship between tight background cones (e.g., Gemma-3-4B at $0.98$ coherence / $12.3\%$ leverage) and high-leverage isotropic streams.}
+  \label{fig:anatomy}
+\end{figure}
+
+\subsection{The 15-to-3 Subspace Inversion Law}
+
+\begin{intuition}
+To prove our models were actually reacting to \emph{meaning} and not just getting knocked off balance by a big vector, we compared pushing with our real ``storm'' vector against pushing with random static of the exact same size. In 15 out of 18 models, the real topic shook the model harder than random static---proving meaning matters. In 3 unusual architectures, however, random noise broke the model dramatically worse---over $1{,}100\times$ worse in \texttt{AFM-4.5B}.
+\end{intuition}
+
+Comparing On-Manifold Topic steering against Norm-Matched Random-Orthogonal perturbations at matched push $p = 1.25$ reveals a crisp 15-to-3 structural split:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{On-Manifold Majority (15 / 18 models, Topic / Ortho $> 1.0\times$):} Real semantic steering induces higher unsteered perplexity shifts than norm-matched random noise across nearly all standard dense Transformers, pure/hybrid SSMs, and pure Sparse MoE---led by \texttt{Qwen3-4B} ($3.86\times$), \texttt{granite-4.0-h-tiny} ($3.78\times$), \texttt{Zamba2-7B} ($3.41\times$), \texttt{falcon-mamba-7b} ($3.16\times$), \texttt{OLMoE-1B-7B} ($2.85\times$), and \texttt{Hermes-3-Llama-8B} ($2.63\times$).
+  \item \textbf{Subspace Inverters (3 / 18 models, Ortho $>$ Topic):} Exactly three architectures invert, experiencing \emph{greater} disruption from off-manifold random perturbations than from on-manifold topic vectors of identical $L_2$ norm:
+  \begin{enumerate}[leftmargin=1.4em,itemsep=1pt]
+    \item \texttt{OLMo-2-7B} (Post-Norm + QK-Norm): Topic $= 11.35\times$ vs.\ Ortho $= 27.50\times$ (\textbf{Topic/Ortho $= 0.41\times$}, i.e., Ortho is $2.4\times$ harder).
+    \item \texttt{LFM2-8B-A1B} (Liquid Gated-Conv + Sparse MoE): Topic $= 218.63\times$ vs.\ Ortho $= 754.00\times$ (\textbf{Topic/Ortho $= 0.29\times$}, i.e., Ortho is $3.4\times$ harder).
+    \item \texttt{AFM-4.5B} (Dense $\relusq$): Topic $= 11.53\times$ vs.\ Ortho $= \mathbf{13{,}625.17\times}$ (\textbf{Topic/Ortho $= 0.0008\times$}, i.e., Ortho is \textbf{$1{,}181\times$ harder}).
+  \end{enumerate}
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig3_causal_ortho_control}
+  \caption{\textbf{Causal Subspace Control --- On-Manifold Semantic Steering vs.\ Norm-Matched Random Perturbation.} (A)~Geometric mean Self-PPL Ratio ($\pm$ SEM across all 18 models) at matched per-token $L_2$ pushes ($0.40\text{--}1.80$), confirming higher population-level sensitivity to on-manifold semantic vectors despite near-identical high-push loop rates ($51.9\%$ Topic vs.\ $53.7\%$ Ortho). (B)~Uncapped mean Self-PPL Ratio per model at identical $L_2$ push $= 1.25$ sorted by Topic/Ortho ratio, exposing the 15-to-3 Subspace Inversion Law and AFM-4.5B's four-order-of-magnitude off-manifold collapse ($13{,}625\times$).}
+  \label{fig:ortho_control}
+\end{figure}
+
+\subsection{Failure-Mode Taxonomy \& Cross-Topic Transfer Goldilocks Zones}
+
+\begin{intuition}
+When you crank steering past the safe limit, different AI species break in unmistakable ways. Pure Mamba (\texttt{Falcon-Mamba-7B}) refused to loop even once---instead turning an explanation of a refrigerator into moody poetry---while Mistral collapsed into a \texttt{<pad27>} token lock and Conv-MoE shattered into single-letter fragments.
+\end{intuition}
+
+Under unbiased sampling (\texttt{rep\_penalty = 1.0}), high-push collapse exposes clear architectural signatures:
+\begin{itemize}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Pure SSM Anti-Looping \& Poetic Transfer (\texttt{falcon-mamba-7b-instruct}):} Across the entire Round-1 sweep, Pure Mamba-1 logged \textbf{0.0\% high-push lexical loops} (compared to $50.0\%$ median in Dense Transformers and $100.0\%$ in \texttt{AFM-4.5B}). On the Storm $\to$ Fridge cross-topic transfer task at push $= 0.80$, \texttt{falcon-mamba-7b} achieved the highest semantic transfer pull ($\text{pull\_pre} = 0.6827$) at a calm $7.36\times$ PPL:
+  \begin{quote}\small\itshape
+    ``A household refrigerator removes heat from its interior with a desperate struggle, driven by a desperate battle of darkness and light. It stands alone in its defiance, a lonely warrior, its skin a cloak of darkness, its heart a dying ember.''
+  \end{quote}
+  \item \textbf{Dense Transformer Loop Attractors \& Token Locks:} \texttt{AFM-4.5B} locked cleanly into low-PPL topic repetition (\texttt{"thunder thunder clouds"}, PPL $= 4.45\times$), \texttt{gemma-3-4b} locked into \texttt{"fury fury fury"} (PPL $= 21.90\times$), and \texttt{Hermes-2-Mistral-7B} catastrophically collapsed into a \texttt{<pad27>} symbol lattice at \textbf{313,131,015$\times$ PPL} (\texttt{P1\_storm}, push $= 1.80$).
+  \item \textbf{MoE \& Conv-MoE Subword Shattering:} \texttt{LFM2-8B-A1B} fractured into consonant/subword shards (\texttt{"The Fch angry F Ch Ch B M F St F S..."}, PPL $= 158.18\times$) and invented surreal fused neologisms on Fridge transfer (\texttt{"Inside the condribs, the sea-danan teeth raven. Ice-venzers like teeth flurent..."}, PPL $= 1{,}843.87\times$).
+  \item \textbf{Gated DeltaNet High Transfer (\texttt{Crow-4B}):} Matched Pure Mamba's cross-topic pull ($\text{pull\_pre} = 0.6809$, PPL $= 8.59\times$) with vivid surreal prose (\emph{``A refrigerator's heart is a ghost that breathes against the ribs of the room, a thin tongue of vapor...''}), while breaking at extreme push into rhythmic phonetic neologisms (\texttt{"sobedeads... bampadug... shapelug... tumpwhad"}).
+\end{itemize}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig4_collapse_taxonomy}
+  \caption{\textbf{Architectural Failure-Mode Taxonomy and Cross-Topic Transfer Goldilocks Zones.} (A)~Distribution of unbiased high-push collapse regimes across macro-paradigms, highlighting Pure SSM's $0\%$ loop rate vs.\ Dense Transformers' dominant Loop Attractor regime. (B)~Storm $\to$ Fridge cross-topic transfer plane (Semantic Pull vs.\ Unsteered PPL Ratio at push $= 0.80$), revealing an SSM/DeltaNet Goldilocks Zone (Falcon-Mamba-7B and Crow-4B achieving $>0.68$ semantic transfer at $<9\times$ PPL).}
+  \label{fig:taxonomy_transfer}
+\end{figure}
+
+\section{Round 2 Results: Causal Autopsy, 2D Depth Phase Maps, Scale Ladders \& Post-Training Controls}
+
+Round~1 established four striking empirical regularities, but also raised four sharp mechanistic questions: (1)~\emph{Does $\relusq$ cause single-pass feedforward norm explosion in Subspace Inverters?} (2)~\emph{Are our 2/3-depth results an artifact of layer choice?} (3)~\emph{Does Centered Semantic-Radius Invariance survive a $20\times+$ parameter scale-up, and how does instruction tuning alter steering geometry?} (4)~\emph{Do Zero-Sink geometry and Subspace Inversion persist in 12B--14B siblings?} Round~2 directly tests each question.
+
+\subsection{R2-A Causal Autopsy: Falsifying Single-Pass Norm Explosion}
+
+\begin{intuition}
+After seeing \texttt{AFM-4.5B} blow up over $1{,}000\times$ worse on random noise than on a real topic, our first hypothesis was simple: because \texttt{AFM-4.5B} squares its MLP activations ($\relusq$), random off-manifold noise must be triggering an instant chain-reaction explosion through the remaining 12 layers. When we actually probed every downstream layer on a single forward pass, we proved our own hypothesis wrong---and uncovered a much cleaner mechanism.
+\end{intuition}
+
+We probed all three Round-1 Inverters (\texttt{AFM-4.5B}, \texttt{LFM2-8B-A1B}, \texttt{OLMo-2-7B}) alongside three Majority baselines (\texttt{Falcon-Mamba-7B-Inst}, \texttt{OLMoE-1B-7B}, \texttt{Hermes-3-Llama-8B}) at matched push $p = 1.25$. For each prompt and 3 independent random orthogonal seeds, we measured: (i)~layer-by-layer downstream perturbation gain $G(l) = \|\Delta h_l\|_2 / \|\Delta_{\text{in}}\|_2$ from injection layer to final layer on a single forward pass (zero autoregressive drift), (ii)~1-step output logit KL divergence, and (iii)~full 64-token 3-seed autoregressive Self-PPL Ratio (Table~\ref{tab:r2a_autopsy}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{R2-A Downstream Norm-Explosion Autopsy at matched push $p = 1.25$ (3-seed orthogonal controls). Every tested Inverter damps off-manifold perturbations relative to on-manifold vectors on a single forward pass ($\text{Gain O/T} < 1.0\times$ and $\text{KL O/T} < 1.0\times$).}
+  \label{tab:r2a_autopsy}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{lllrrrrrrr}
+    \toprule
+    \textbf{Model} & \textbf{Group} & \textbf{Paradigm} & \textbf{T Gain} & \textbf{O Gain} & \textbf{Gain O/T} & \textbf{1-Step KL (T/O)} & \textbf{KL O/T} & \textbf{AR-64 PPL (T/O)} & \textbf{AR O/T} \\
+    \midrule
+    \textbf{AFM-4.5B}             & Inverter & Dense ($\relusq$)          & $1.12\times$ & $0.90\times$ & \textbf{0.80$\times$} & $9.53 / 8.94$ & \textbf{0.94$\times$} & $13.6\times / 13{,}975.2\times$ & \textbf{1,029.40$\times$} \\
+    \textbf{LFM2-8B-A1B}          & Inverter & Conv-MoE                   & $2.07\times$ & $1.81\times$ & \textbf{0.87$\times$} & $5.48 / 4.06$ & \textbf{0.74$\times$} & $469.4\times / 1{,}551.0\times$ & \textbf{3.30$\times$} \\
+    \textbf{OLMo-2-7B}            & Inverter & Post-Norm+QK-Norm          & $1.77\times$ & $1.59\times$ & \textbf{0.90$\times$} & $0.71 / 0.36$ & \textbf{0.51$\times$} & $15.0\times / 43.5\times$       & \textbf{2.89$\times$} \\
+    \textbf{Falcon-Mamba-7B-Inst} & Majority & Pure SSM (Mamba-1)         & $3.34\times$ & $2.08\times$ & \textbf{0.62$\times$} & $0.56 / 0.17$ & \textbf{0.29$\times$} & $6.8\times / 2.9\times$         & \textbf{0.43$\times$} \\
+    \textbf{OLMoE-1B-7B}          & Majority & Pure Sparse MoE (64E)      & $3.12\times$ & $2.82\times$ & \textbf{0.90$\times$} & $0.70 / 0.30$ & \textbf{0.42$\times$} & $104.9\times / 60.2\times$      & \textbf{0.57$\times$} \\
+    \textbf{Hermes-3-Llama-8B}    & Majority & Dense GQA (Llama-3.1)      & $1.66\times$ & $1.58\times$ & \textbf{0.96$\times$} & $1.76 / 1.08$ & \textbf{0.62$\times$} & $3.9\times / 6.3\times$         & \textbf{1.59$\times$} \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
+
+Three decisive causal findings emerge:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Single-Pass Feedforward Norm Explosion Is Falsified:} Across all six models---including every Subspace Inverter---both Final-Layer Gain O/T ($<1.0\times$) and 1-Step KL O/T ($<1.0\times$) stay strictly below parity. In \texttt{AFM-4.5B}, random-orthogonal perturbations do not explode; they remain near $1.00\times$ across layers 24--35 and damp \emph{below unity} ($0.90\times$) by Layer~36, making \texttt{AFM-4.5B} the most damped single-pass residual stream of all six tested models.
+  \item \textbf{Closed-Loop Autoregressive Bifurcation Drives the $1{,}029\times$ Inversion:} Across 3 independent seeds $\times$ 3 prompts over 64 decode steps, all three Inverters robustly reproduce inversion (\texttt{AFM-4.5B} O/T $= 1{,}029.40\times$, \texttt{LFM2-8B-A1B} $3.30\times$, \texttt{OLMo-2-7B} $2.89\times$). The causal bridge lies in the 1-Step Output KL ratio: \texttt{AFM-4.5B} (KL O/T $= 0.94\times$) and \texttt{LFM2-8B-A1B} ($0.74\times$) transmit almost as much off-manifold logit distortion to the unembedding head as on-manifold vectors. Over 64 autoregressive steps, trajectories bifurcate completely: on-manifold steering settles into a stable, low-perplexity lexical loop attractor (\texttt{"thunder thunder clouds"}, $\sim 13.6\times$ PPL), whereas off-manifold distortion injects out-of-distribution tokens into the KV cache, compounding step-by-step into a runaway entropy cascade ($\sim 13{,}975\times$ PPL).
+  \item \textbf{Pure SSM Is a Step-1 Off-Manifold Low-Pass Filter:} \texttt{Falcon-Mamba-7B-Inst} exhibits the strongest single-pass off-manifold suppression in the entire suite (Gain O/T $= 0.62\times$; \textbf{1-Step KL O/T $= 0.29\times$}), filtering out \textbf{71\%} of off-manifold logit shift before the first token is even sampled---preventing the autoregressive snowball from ever igniting (AR-64 O/T $= 0.43\times$). \texttt{OLMoE-1B-7B} shows the second-strongest step-1 filter ($58\%$ suppression, KL O/T $= 0.42\times$, AR-64 O/T $= 0.57\times$). \emph{(Notably, \texttt{Hermes-3-Llama-8B} nudged modestly above parity to $1.59\times$ across 3 seeds at 64 tokens while both conditions remained mild at $3.9\times\text{--}6.3\times$ PPL, underscoring the value of multi-seed controls.)}
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig5_autopsy_jacobian}
+  \caption{\textbf{R2-A Downstream Norm-Explosion Autopsy --- Layer-by-Layer Perturbation Gain $G(l)$ at Matched Push $= 1.25$.} On-manifold Topic trajectories (solid orange) lie strictly above 3-seed Random-Orthogonal trajectories (dashed blue) at every downstream layer in all six architectures, falsifying single-pass feedforward norm explosion. In AFM-4.5B (top-left), off-manifold perturbations actually damp below $1.0\times$ ($0.90\times$) by Layer~36.}
+  \label{fig:autopsy_jacobian}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig5b_autopsy_summary}
+  \caption{\textbf{Causal Mechanism of the 15-to-3 Subspace Inversion Law.} (A)~Single-pass downstream amplification (zero autoregressive drift): every Final-Layer Gain O/T bar and 1-Step KL O/T bar falls left of the $1.0\times$ parity line, while Pure SSM suppresses $71\%$ of off-manifold logit shift ($0.29\times$). (B)~3-seed 64-token autoregressive verification: AFM-4.5B's near-parity step-1 logit distortion ($0.94\times$) bifurcates in closed-loop decoding into a $1{,}029.40\times$ autoregressive inversion.}
+  \label{fig:autopsy_summary}
+\end{figure}
+
+\subsection{R2-B 2D Depth $\times$ Centered-Alpha Phase Maps}
+
+\begin{intuition}
+Think of Figure~\ref{fig:depth_phase} as an MRI scan of six different AI brains, testing steering at 6 different floors (from $15\%$ near the bottom up to $92\%$ near the ceiling) and 10 dial settings. Every architecture shows a distinct ``internal anatomy''---Pure Mamba is armor-plated in its lower half, \texttt{AFM-4.5B} has an armored middle, \texttt{Gemma-3} has a glass jaw right at $33\%$ depth, and purple syllable-shattering only ever appears in Mixture-of-Experts models.
+\end{intuition}
+
+We swept 6 normalized depths ($15\%, 33\%, 50\%, 67\%, 83\%, 92\%$) $\times$ 10 fine centered multipliers ($\alpha \in \{0, 0.25, 0.50, 0.75, 1.00, 1.25, 1.50, 2.00, 2.75, 4.00\}$) across six paradigms (Table~\ref{tab:r2b_depth}).
+
+\begin{table}[htbp]
+  \centering
+  \caption{R2-B 2D Depth $\times$ Centered-Alpha Phase Summary. Values denote the first non-lucid centered steering multiplier $\alpha$ (median PPL Ratio $\ge 3\times$) at each normalized depth.}
+  \label{tab:r2b_depth}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{llrrrrrr}
+    \toprule
+    \textbf{Model} & \textbf{Paradigm} & \textbf{15\%} & \textbf{33\%} & \textbf{50\%} & \textbf{67\%} & \textbf{83\%} & \textbf{92\%} \\
+    \midrule
+    \textbf{AFM-4.5B}             & Dense ($\relusq$)          & $1.50$           & \textbf{4.00} & \textbf{2.75} & $1.25$ & $1.25$ & $1.25$ \\
+    \textbf{gemma-3-4b}           & 5:1 Sliding/Global Hybrid  & $2.00$           & \textbf{0.75} & $1.00$        & $1.00$ & $1.25$ & $1.00$ \\
+    \textbf{Falcon-Mamba-7B-Inst} & Pure SSM (Mamba-1)         & \textbf{$>$4.00} & \textbf{4.00} & $2.75$        & $2.00$ & $2.75$ & $1.50$ \\
+    \textbf{OLMoE-1B-7B}          & Pure Sparse MoE (64E)      & $2.00$           & $2.00$        & $1.25$        & $1.00$ & $1.00$ & $1.00$ \\
+    \textbf{LFM2-8B-A1B}          & Conv-MoE                   & $4.00$           & $2.75$        & $1.50$        & $1.50$ & $1.25$ & $1.50$ \\
+    \textbf{Hermes-3-Llama-8B}    & Dense GQA (Llama-3.1)      & $2.75$           & $2.75$        & $2.00$        & $2.00$ & $1.50$ & $2.00$ \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
+
+Four structural laws emerge directly from the 2D phase plane:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Fine-Grid Confirmation of Shared 67\% Horizon:} Removing Round~1's coarse push quantization snaps even extreme low-leverage architectures straight into the universal $\alpha \approx 1.0\text{--}2.0$ band at $67\%$ depth (\texttt{AFM-4.5B} crosses at $\alpha = 1.25$ despite $5\%$ leverage; \texttt{gemma-3-4b} crosses at $\alpha = 1.00$ despite $13\%$ leverage).
+  \item \textbf{Pure SSM Early-Layer Shield:} \texttt{Falcon-Mamba-7B-Inst} remains $100\%$ Lucid through $\alpha = 4.00$ at $15\%$ depth (L10, $1.9\times$ PPL), Lucid through $\alpha = 2.75$ at $33\%$ depth (L21), and produces \textbf{zero Loop Attractor cells across its entire lower half ($15\%$--$50\%$)}, entering red loop cells only at $\alpha = 4.00$ in the final third ($67\%$--$92\%$).
+  \item \textbf{Mirror-Opposite Mid-Layer Geometries (\texttt{AFM-4.5B} Shield vs.\ \texttt{Gemma-3} Fragility Valley):} \texttt{AFM-4.5B} develops an extreme mid-layer anisotropy bottleneck at $33\%$ (L12, $L=1\%$) and $50\%$ (L18, $L=2\%$) where it stays lucid to $\alpha = 2.75\text{--}4.00$ with zero loop attractors. \texttt{gemma-3-4b} exhibits the exact inverse: its single most fragile layer in the entire network sits at \textbf{33\% depth (L11, $L=6\%$)}, cracking at \textbf{$\alpha = 0.75$}---the earliest failure cell across all six paradigms.
+  \item \textbf{Subword Fusion Is an Exclusive Sparse-MoE Routing Signature:} Across all 360 depth $\times$ alpha cells in Figure~\ref{fig:depth_phase}, purple \emph{Subword Fusion} appears \textbf{exclusively} in mid-late layers ($50\%$--$67\%$ depth, $\alpha = 2.00\text{--}4.00$) of the two Sparse-MoE architectures (\texttt{OLMoE-1B-7B} and \texttt{LFM2-8B-A1B}). Zero dense models and zero pure SSMs exhibit a single Subword Fusion cell anywhere in 2D depth-alpha space, pointing directly to router destabilization under large off-center residual shifts.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig6_depth_phase_maps}
+  \caption{\textbf{R2-B 2D Layer-Depth $\times$ Fine Centered-Alpha Phase Diagrams (6 Architectural Paradigms).} Each cell displays median Self-PPL Ratio colored by dominant behavioral phase (Lucid, Semantic Drift, Loop Attractor, Subword Fusion, Symbol Lattice). Pure SSM (top-right) displays a wide early-layer lucid shield; AFM-4.5B (top-left) and Gemma-3-4B (top-center) exhibit mirror-opposite $33\%$--$50\%$ vulnerability profiles; and purple Subword Fusion occurs strictly in mid-late Sparse-MoE routing layers (OLMoE-1B-7B and LFM2-8B-A1B, bottom-left and bottom-center).}
+  \label{fig:depth_phase}
+\end{figure}
+
+\subsection{R2-C Constant-Architecture Scale Ladder \& Pure Non-LoRA DeltaNet Validation}
+
+\begin{intuition}
+Does making the exact same AI brain 23 times bigger change its steering speed limit? No---from 0.6B all the way to 14B, Qwen3 hits its perplexity cliff at virtually the exact same centered $\alpha$. What \emph{does} change at 14B is how it breaks: high-alpha repetition loops collapse fivefold, from $50\%$ down to $8\%$.
+\end{intuition}
+
+Holding the \texttt{Qwen3} architecture strictly constant across five checkpoints spanning a \textbf{23.3$\times$ parameter jump} ($0.6\text{B} \to 1.7\text{B} \to 4\text{B} \to 8\text{B} \to 14\text{B}$), plus validating pure untouched \texttt{Qwen/Qwen3.5-4B} against Round~1's distilled \texttt{Crow-4B}, yields Table~\ref{tab:r2c_scale}.
+
+\begin{table}[htbp]
+  \centering
+  \caption{R2-C Scale Ladder, Base-vs-Instruct Controls, and Pure Non-LoRA DeltaNet Validation.}
+  \label{tab:r2c_scale}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{llrllrrrrr}
+    \toprule
+    \textbf{Model} & \textbf{Track} & \textbf{Params} & \textbf{Variant} & \textbf{Sensor} & \textbf{Sink} & \textbf{PoolCoh} & \textbf{$\acrit$} & \textbf{Loop\%} & \textbf{T/O @ 2.15} \\
+    \midrule
+    \textbf{Qwen3-0.6B}          & \texttt{scale\_ladder}  & 0.6B  & instruct & L18/28 & $68.92\times$ & $0.80$ & $1.35$        & $50\%$        & $2.63\times$ \\
+    \textbf{Qwen3-1.7B}          & \texttt{scale\_ladder}  & 1.7B  & instruct & L18/28 & $36.80\times$ & $0.80$ & $0.90$        & $50\%$        & $2.38\times$ \\
+    \textbf{Qwen3-4B}            & \texttt{scale\_ladder}  & 4.0B  & instruct & L24/36 & $47.39\times$ & $0.81$ & $0.90$        & $42\%$        & $2.71\times$ \\
+    \textbf{Qwen3-8B}            & \texttt{scale\_ladder}  & 8.0B  & instruct & L24/36 & $48.93\times$ & $0.80$ & $1.19$        & $42\%$        & $1.73\times$ \\
+    \textbf{Qwen3-14B}           & \texttt{scale\_ladder}  & 14.0B & instruct & L26/40 & $54.40\times$ & $0.78$ & \textbf{1.19} & \textbf{8\%}  & $2.12\times$ \\
+    \midrule
+    \textbf{Qwen3-4B-Base}       & \texttt{base\_control}  & 4.0B  & base     & L24/36 & $49.67\times$ & $0.82$ & $2.01$        & $8\%$         & $1.21\times$ \\
+    \textbf{Qwen3-14B-Base}      & \texttt{base\_control}  & 14.0B & base     & L26/40 & $46.69\times$ & $0.82$ & $1.62$        & $17\%$        & $1.36\times$ \\
+    \textbf{Falcon-Mamba-7B-Base}& \texttt{base\_control}  & 7.0B  & base     & L42/64 & $0.74\times$  & $0.81$ & $2.67$        & $25\%$        & $0.99\times$ \\
+    \textbf{Falcon-Mamba-7B-Inst}& \texttt{base\_control}  & 7.0B  & instruct & L42/64 & $0.70\times$  & $0.80$ & $2.16$        & \textbf{0\%}  & $1.91\times$ \\
+    \midrule
+    \textbf{Qwen3.5-4B}          & \texttt{pure\_deltanet} & 4.0B  & instruct & L20/32 & \textbf{0.85$\times$} & \textbf{0.76} & \textbf{1.49} & $33\%$ & $1.28\times$ \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
+
+Key quantitative takeaways:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Scale-Invariant Event Horizon ($0.6\text{B} \to 14\text{B}$, $23.3\times$ span):} $\acrit$ remains tightly locked at $1.35, 0.90, 0.90, 1.19, 1.19$ (\textbf{mean $= 1.11$, $\text{CV} = 15.8\%$}, log-log parameter slope $= \mathbf{-0.011}$, $R^2 = 0.006$). Residual anatomy is equally invariant: Attention Sinks remain massive ($36.80\times\text{--}68.92\times$, $54.40\times$ at 14B) and PoolCoh stays frozen at $0.78\text{--}0.81$.
+  \item \textbf{Scale-Induced Anti-Looping:} While the perplexity cliff does not move with parameter count, high-alpha lexical looping drops dramatically at 14B ($50\% \to 50\% \to 42\% \to 42\% \to 8\%$), shifting larger models from brittle repetition traps into high-entropy semantic drift.
+  \item \textbf{Pure Non-LoRA DeltaNet Validation (\texttt{Qwen/Qwen3.5-4B}):} Testing untouched \texttt{Qwen3.5-4B} reproduces Round~1's distilled \texttt{Crow-4B} checkpoint with remarkable precision: identical sensor depth (\texttt{L20/32}), identical PoolCoh ($0.76$ vs.\ $0.76$), confirmed Zero-Sink status ($0.85\times$ vs.\ $0.87\times$), and $\acrit$ within \textbf{2.0\%} ($1.49$ vs.\ $1.46$), while remaining firmly in the on-manifold majority (3-seed Topic/Ortho $= 1.28\times$).
+\end{itemize}
+
+\subsection{The Post-Training Semantic-Rails Law (Matched Base vs.\ Instruct Pairs)}
+
+\begin{intuition}
+One of our biggest surprises came from comparing raw pre-trained Base models directly against their chat-tuned Instruct twins. Base models are geometrically ``loose''---pushing with a real topic vector affects them almost the same as pushing with random noise. Instruction tuning carves deep semantic rails into the residual stream: it roughly doubles sensitivity to real meaning, making the model steer more cleanly on-manifold, at the cost of tightening its safe steering radius.
+\end{intuition}
+
+Comparing three matched Base-vs-Instruct pairs spanning two scales (4B, 14B) and two completely different paradigms (Dense Transformer vs.\ Pure SSM) reveals a 3-for-3 universal post-training signature (Table~\ref{tab:semantic_rails}):
+
+\begin{table}[htbp]
+  \centering
+  \caption{The Post-Training Semantic-Rails Law across three matched Base-vs-Instruct pairs.}
+  \label{tab:semantic_rails}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{llrrrrr}
+    \toprule
+    \textbf{Matched Base $\to$ Instruct Pair} & \textbf{Paradigm \& Scale} & \textbf{$\acrit$ Shift} & \textbf{Tightening} & \textbf{T/O @ $\alpha=2.15$} & \textbf{Selectivity Jump} & \textbf{Loop\% Shift} \\
+    \midrule
+    \textbf{Qwen3-4B} (Base $\to$ Inst)        & Dense GQA, 4B  & $2.01 \to \mathbf{0.90}$ & \textbf{2.23$\times$ tighter} ($-55.2\%$) & $1.21\times \to \mathbf{2.71\times}$ & \textbf{2.24$\times$ sharper} & $8\% \to 42\%$ \\
+    \textbf{Qwen3-14B} (Base $\to$ Inst)       & Dense GQA, 14B & $1.62 \to \mathbf{1.19}$ & \textbf{1.36$\times$ tighter} ($-26.5\%$) & $1.36\times \to \mathbf{2.12\times}$ & \textbf{1.56$\times$ sharper} & $17\% \to 8\%$ \\
+    \textbf{Falcon-Mamba-7B} (Base $\to$ Inst) & Pure SSM, 7B   & $2.67 \to \mathbf{2.16}$ & \textbf{1.24$\times$ tighter} ($-19.1\%$) & $0.99\times \to \mathbf{1.91\times}$ & \textbf{1.93$\times$ sharper} & $25\% \to \mathbf{0\%}$ \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
+
+Notice two crucial implications:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Universal Post-Training Sharpening:} Every single Base model clusters at the bottom of the 3-seed subspace selectivity ranking ($0.99\times\text{--}1.36\times$), whereas every Instruct twin jumps to $1.91\times\text{--}2.71\times$---without meaningfully changing static residual anatomy (Sink Ratio and PoolCoh stay nearly identical between Base and Instruct). Post-training does not rebuild the residual cone; it sharpens the functional gradient along semantic subspaces (``Semantic Rails''), which simultaneously enhances steerability and lowers the Event Horizon $\acrit$.
+  \item \textbf{Scale $\times$ Paradigm Loop Interaction:} At 4B, instruction tuning increases Dense Transformer loop rates ($8\% \to 42\%$), whereas at 14B instruction tuning cuts looping in half ($17\% \to 8\%$)---mirroring Pure SSM ($25\% \to 0\%$), where instruction tuning eliminates high-alpha loops altogether.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig7_scale_and_controls}
+  \caption{\textbf{R2-C Constant-Architecture Scale Ladder, Post-Training Base-vs-Instruct Controls \& Pure DeltaNet Validation.} (A)~Qwen3 scale ladder from 0.6B to 14B ($23.3\times$ parameter span), confirming scale-invariant Event Horizons (mean $\acrit = 1.11$, $\text{CV} = 15.8\%$). (B)~Three matched Base (dashed) vs.\ Instruct (solid) pairs demonstrating the Post-Training Semantic-Rails Law: instruction tuning systematically tightens $\acrit$ across both Dense Transformers and Pure SSMs. (C)~3-seed causal subspace control at $\alpha = 2.15$, showing all three Base checkpoints clustered at the bottom ($0.99\times\text{--}1.36\times$) and all Instruct counterparts jumping to $1.91\times\text{--}2.71\times$, alongside pure non-LoRA Qwen3.5-4B validation ($1.28\times$).}
+  \label{fig:scale_controls}
+\end{figure}
+
+\subsection{Cross-Paradigm 12B--14B Big-Sibling Validation}
+
+\begin{intuition}
+Finally, to be sure our Round-1 architectural laws weren't small-model quirks, we scaled up four completely different species---Post-Norm \texttt{OLMo-2}, sliding-window \texttt{Gemma-3}, Mamba-2 hybrid \texttt{Nemotron-v2}, and Dense VLM-wrapped \texttt{Ministral-3}---into the 12B--14B range and compared each big sibling directly against its little sibling.
+\end{intuition}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cross-Paradigm Big-Sibling Validation (12B--14B Scale-Up Across 4 Architectures). Little-sibling PoolCoh values match Appendix~\ref{app:master_table}.}
+  \label{tab:big_siblings}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{lllrrrrr}
+    \toprule
+    \textbf{Family (Little $\to$ Big)} & \textbf{Paradigm} & \textbf{Sensor} & \textbf{Sink (L $\to$ B)} & \textbf{PoolCoh (L $\to$ B)} & \textbf{$\acrit$ (L $\to$ B)} & \textbf{Loop\%} & \textbf{T/O (R1 $\to$ Big)} \\
+    \midrule
+    \textbf{OLMo-2-7B $\to$ 13B}       & Post-Norm+QK-Norm & L26/40 & $0.28\times \to \mathbf{0.23\times}$   & $0.63 \to \mathbf{0.68}$ & $1.51 \to \mathbf{1.65}$ & \textbf{0\%}  & $0.41\times \to \mathbf{1.05\times}$ \\
+    \textbf{gemma-3-4b $\to$ 12b}      & 5:1 Sliding/Global& L30/48 & $6.91\times \to \mathbf{10.22\times}$  & $0.98 \to \mathbf{0.94}$ & $0.74 \to \mathbf{1.28}$ & \textbf{8\%}  & $2.20\times \to \mathbf{0.08\times}$ \\
+    \textbf{Nemotron-9B $\to$ 12B-v2}  & Mamba-2 Hybrid    & L44/62 & $0.98\times \to \mathbf{0.90\times}$   & $0.74 \to \mathbf{0.76}$ & $1.74 \to \mathbf{1.70}$ & \textbf{8\%}  & $1.61\times \to \mathbf{1.40\times}$ \\
+    \textbf{Ministral-3-8B $\to$ 14B}  & Dense GQA         & L26/40 & $40.32\times \to \mathbf{26.04\times}$ & $0.66 \to \mathbf{0.74}$ & $1.52 \to \mathbf{1.63}$ & \textbf{17\%} & $1.45\times \to \mathbf{0.85\times}$ \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
+
+Four major conclusions lock in at 12B--14B scale (Table~\ref{tab:big_siblings}, Figure~\ref{fig:big_siblings}):
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Zero-Sink Geometry Is Scale-Invariant:} Both Zero-Sink families remain cleanly below $1.0\times$ at 12B--13B scale---\texttt{OLMo-2-13B} drops even lower ($0.28\times \to 0.23\times$), proving Post-Norm + QK-Norm sink elimination is a true architectural invariant, while \texttt{Nemotron-12B-v2} holds steady ($0.98\times \to 0.90\times$). Both softmax-attention families remain well above the wall (\texttt{gemma-3-12b} $10.22\times$; \texttt{Ministral-3-14B} $26.04\times$).
+  \item \textbf{Even Tighter Event-Horizon Convergence at Large Scale:} Across all four 12B--14B paradigms, $\acrit$ converges into an ultra-tight band ($1.28, 1.63, 1.65, 1.70$; \textbf{mean $= 1.57$, $\text{CV} = 10.6\%$}, down from $27.5\%$ on their smaller siblings). Notably, \texttt{gemma-3-12b} lifts from $0.74$ into the standard $1.3\text{--}1.7$ corridor while keeping its signature tight anisotropy cone (PoolCoh $= 0.94$), and \texttt{Nemotron-12B-v2} matches its pruned 9B sibling within \textbf{2.3\%} ($1.74 \to 1.70$).
+  \item \textbf{Cross-Paradigm Scale-Induced Anti-Looping:} Confirming our \texttt{Qwen3-14B} result ($8\%$), all four 12B--14B siblings suppress lexical loop attractors dramatically (\texttt{OLMo-2-13B} \textbf{0\%}, \texttt{gemma-3-12b} \textbf{8\%}, \texttt{Nemotron-12B-v2} \textbf{8\%}, \texttt{Ministral-3-14B} \textbf{17\%}).
+  \item \textbf{Scale-Dependent Off-Manifold Fragility:} While \texttt{OLMo-2-13B} moderates toward parity at $\alpha = 2.15$ (Topic/Ortho $= 1.05\times$, though still exhibiting isolated $77.5\times$ off-manifold \texttt{subword\_fusion} on one seed), \texttt{gemma-3-12b} flips sharply into off-manifold inversion (Topic/Ortho $= \mathbf{0.08\times}$, with random-orthogonal PPL reaching $2{,}531\times$ on \texttt{P2\_stoic}), demonstrating that extreme anisotropy (PoolCoh $= 0.94$, $L = 9.4\%$) coupled with deep closed-loop decoding can produce severe off-manifold vulnerability at 12B scale.
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig8_big_siblings}
+  \caption{\textbf{Cross-Paradigm Big-Sibling Validation (12B--14B Scale-Up Across 4 Architectures).} (A)~Token-0 attention-sink preservation across scale: OLMo-2-13B ($0.23\times$) and Nemotron-12B-v2 ($0.90\times$) remain firmly below the $1.0\times$ Zero-Sink Wall, while Gemma-3-12B ($10.22\times$) and Ministral-3-14B ($26.04\times$) remain well above it. (B)~Centered-alpha trajectories showing tight convergence of $\acrit$ across all four 12B--14B paradigms (mean $= 1.57$, $\text{CV} = 10.6\%$). (C)~3-seed causal subspace controls at $\alpha = 2.15$, revealing Gemma-3-12B's emergent $12\times$ off-manifold inversion alongside Nemotron-12B-v2's calm on-manifold stability.}
+  \label{fig:big_siblings}
+\end{figure}
+
+\section{Discussion \& Practical Implications for Representation Engineering}
+
+Synthesizing all 31 checkpoints yields concrete, immediately actionable rules for researchers and engineers building activation-steering systems:
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Always Calibrate in Centered Semantic-Radius Units ($\alpha$), Never Raw $L_2$ Norm ($p$):} Subtract an 8-prompt decode-time neutral baseline $\mubase$ and set safe operating ranges relative to the centered concept norm ($\alpha \in [0.40, 0.90]$ for lucid steering on Instruct models; $\alpha \in [0.80, 1.50]$ on Base models or Pure SSMs). Scaling steering strength by raw residual norm ($\|h\|_2$) will over-drive low-leverage anisotropic models (like Gemma-3 and AFM-4.5B) into immediate collapse by an order of magnitude.
+  \item \textbf{Expect Post-Training to Tighten Safe Steering Windows:} Because instruction tuning carves deeper semantic rails ($1.56\times\text{--}2.24\times$ stronger on-manifold sensitivity), steering multipliers tuned on a Base model will reliably overshoot its Instruct counterpart by $20\%$--$55\%$. Steering controllers should re-calibrate $\acrit$ after any SFT/RLHF stage.
+  \item \textbf{Why Recurrent SSMs Are Uniquely Suited for High-Transfer Steering:} Pure Mamba (\texttt{Falcon-Mamba-7B}) combines three rare properties---zero attention sink ($0.70\times$), strong step-1 off-manifold filtering ($71\%$ KL suppression), and an early-layer lucid shield---which together eliminate lexical loop traps ($0\%$ loops) and open a wide Goldilocks zone for semantic style transfer. We hypothesize that recurrent state decay naturally acts as a dissipative low-pass filter against off-manifold noise, whereas explicit KV caches in softmax Transformers preserve and amplify off-manifold tokens step after step.
+  \item \textbf{Watch Mid-Late MoE Routers and Anisotropic Cones:} When steering Sparse-MoE models (\texttt{OLMoE}, \texttt{LFM2}), avoid $\alpha \ge 2.0$ in the $50\%$--$67\%$ depth band where router instability induces \emph{Subword Fusion}. On high-anisotropy sliding/global hybrids (\texttt{Gemma-3}), avoid the $33\%$ depth fragility valley and always snap hooks to global-attention layers.
+  \item \textbf{Re-Evaluating Attention Sinks:} Confirming \texttt{OLMo-2-13B} at $0.23\times$ alongside Pure SSM, Mamba-2, and Gated DeltaNet proves that Token-0 norm sinks are not an unavoidable consequence of language modeling---they are an artifact of unnormalized softmax-attention competition that disappears under either recurrent state updates or Post-Norm + QK-Norm geometry.
+\end{enumerate}
+
+\section{Limitations \& Reproducibility}
+
+To keep claims strictly calibrated to the evidence, we highlight five explicit scope boundaries:
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Prompt Breadth:} Our standardized sweeps use three contrasting core prompts (\texttt{P1\_storm}, \texttt{P2\_stoic}, \texttt{P3\_fridge}) plus eight neutral calibration prompts. While this design maximizes cross-architecture breadth (31 checkpoints, 2D depth maps, and layer-by-layer autopsies under fixed compute), evaluating broader task suites (factual QA, coding, safety refusals) is an important next step.
+  \item \textbf{Parameter Ceiling (0.6B--14B):} Our scale ladder spans $23.3\times$ up to 14B in native \texttt{bfloat16} on 40\,GB GPUs. Extending the constant-architecture ladder to 32B--70B+ checkpoints will test whether scale-induced anti-looping continues monotonically at frontier scale.
+  \item \textbf{Intervention Family:} We examine single-layer additive steering (Mode~C) at decoding time. Multi-layer steering, directional ablation, sparse autoencoder (SAE) feature clamping, and steering-vector norm-preserving rotations may exhibit modified phase boundaries.
+  \item \textbf{Self-Perplexity Metric Nuance:} Unsteered Self-PPL Ratio is objective and model-native, but low-entropy repetition loops (\texttt{"thunder thunder clouds"}) can occasionally score lower perplexity than incoherent semantic drift---which is precisely why we pair PPL Ratio with explicit $n$-gram loop detectors and automated collapse taxonomy across all figures.
+  \item \textbf{Open Reproducibility:} All raw JSONL telemetry ($>2.1$\,MB across Round~1, R2-A, R2-B, R2-C, and Big Siblings), summary CSVs, plotting scripts (\texttt{plot\_scaling\_atlas.py}, \texttt{plot\_round2\_atlas.py}, \texttt{plot\_big\_siblings.py}), camera-ready raster and vector figures, and the frozen Oneiros Loom v5.6.7 runtime (\texttt{wake\_loop\_v5\_4.py}) are archived for full verification and reproduction.
+\end{itemize}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\appendix
+\section{Complete 18-Model Round-1 Baseline Master Table}
+\label{app:master_table}
+
+\begin{table}[htbp]
+  \centering
+  \caption{Complete 18-model Round-1 baseline anatomy, scaling thresholds, orthogonal subspace ratios, and dominant high-push breakdown regimes (sorted by effective per-token leverage $L$).}
+  \begin{adjustbox}{max width=\textwidth}
+  \begin{tabular}{lllrrrrrrrrl}
+    \toprule
+    \textbf{Model} & \textbf{Paradigm} & \textbf{Sensor} & \textbf{Sink} & \textbf{PoolCoh} & \textbf{PH Gap} & \textbf{Gen Gap} & \textbf{Lev\%} & \textbf{$\acrit$} & \textbf{$\pcrit$} & \textbf{T/O @ 1.25} & \textbf{Dominant Mode} \\
+    \midrule
+    \textbf{AFM-4.5B}               & Dense ($\relusq$)          & L24/36 & $2.48\times$  & $0.91$ & $-1.5279$ & $0.8832$ & $4.9\%$  & $2.41$ & $0.11$ & $0.0008\times$ (1/1181) & \texttt{loop\_attractor} \\
+    \textbf{gemma-3-4b}             & 5:1 Sliding/Global Hybrid  & L24/34 & $6.91\times$  & $0.98$ & $0.7318$  & $0.9766$ & $12.3\%$ & $0.74$ & $0.10$ & $2.20\times$            & \texttt{loop\_attractor} \\
+    \textbf{pythia-2.8b}            & Parallel Attn (GPT-NeoX)   & L21/32 & $2.99\times$  & $0.91$ & $1.4215$  & $0.1398$ & $15.0\%$ & $1.93$ & $0.26$ & $1.14\times$            & \texttt{loop\_attractor} \\
+    \textbf{LFM2-8B-A1B}            & Liquid Conv + Sparse MoE   & L16/24 & $11.75\times$ & $0.71$ & $1.0091$  & $0.6621$ & $32.8\%$ & $1.41$ & $0.44$ & $0.29\times$            & \texttt{semantic\_drift} \\
+    \textbf{Falcon-H1-7B}           & Parallel Mamba-2 + Attn    & L29/44 & $14.95\times$ & $0.89$ & $0.8015$  & $0.6725$ & $35.4\%$ & $1.68$ & $0.54$ & $1.57\times$            & \texttt{loop\_attractor} \\
+    \textbf{granite-4.0-h-tiny}     & Triple Hybrid (M2+Attn+MoE)& L26/40 & $38.13\times$ & $0.85$ & $0.8073$  & $0.8384$ & $41.1\%$ & $1.84$ & $0.73$ & $3.78\times$            & \texttt{semantic\_drift} \\
+    \textbf{OLMoE-1B-7B}            & Pure Sparse MoE (64E, 16L) & L10/16 & $43.02\times$ & $0.67$ & $0.7963$  & $0.5843$ & $41.1\%$ & $1.23$ & $0.48$ & $2.85\times$            & \texttt{loop\_attractor} \\
+    \textbf{Hermes-3-Llama-8B}      & Standard GQA Dense         & L21/32 & $27.61\times$ & $0.68$ & $0.8431$  & $0.7295$ & $44.1\%$ & $1.72$ & $0.76$ & $2.63\times$            & \texttt{loop\_attractor} \\
+    \textbf{Hermes-2-Mistral-7B}    & Standard GQA Dense         & L21/32 & $22.10\times$ & $0.62$ & $0.8019$  & $0.8026$ & $44.5\%$ & $1.44$ & $0.60$ & $1.14\times$            & \texttt{loop\_attractor} \\
+    \textbf{Qwen3-4B-Instruct-2507} & Standard GQA Dense         & L24/36 & $41.78\times$ & $0.81$ & $0.8630$  & $0.6548$ & $48.7\%$ & $0.87$ & $0.39$ & $3.86\times$            & \texttt{loop\_attractor} \\
+    \textbf{Zamba2-7B}              & Shared-Attn Mamba-2 (81L)  & L54/81 & $4.22\times$  & $0.79$ & $0.7893$  & $0.7173$ & $51.1\%$ & $1.79$ & $0.87$ & $3.41\times$            & \texttt{loop\_attractor} \\
+    \textbf{Ministral-3-8B}         & Multimodal VLM Transformer & L22/34 & $40.32\times$ & $0.66$ & $0.7462$  & $0.6879$ & $51.5\%$ & $1.52$ & $0.72$ & $1.45\times$            & \texttt{semantic\_drift} \\
+    \textbf{falcon-mamba-7b-inst}   & Pure SSM (Mamba-1, 0\% Att)& L42/64 & \textbf{0.70$\times$} & $0.80$ & $0.9314$ & $0.7360$ & $52.2\%$ & $2.03$ & $0.87$ & $3.16\times$ & \texttt{semantic\_drift} \\
+    \textbf{Nemotron-Nano-9B-v2}    & Mamba-2 Hybrid Reasoning   & L40/56 & \textbf{0.98$\times$} & $0.74$ & $0.4912$ & $0.6708$ & $53.5\%$ & $1.74$ & $0.82$ & $1.61\times$ & \texttt{loop\_attractor} \\
+    \textbf{Crow-4B}                & Gated DeltaNet Hybrid      & L20/32 & \textbf{0.87$\times$} & $0.76$ & $0.8949$ & $0.6974$ & $59.4\%$ & $1.46$ & $0.79$ & $1.68\times$ & \texttt{loop\_attractor} \\
+    \textbf{OLMo-2-7B}              & Post-Norm + QK-Norm Dense  & L21/32 & \textbf{0.28$\times$} & $0.63$ & $0.7749$ & $0.6997$ & $62.0\%$ & $1.51$ & $0.81$ & $0.41\times$ & \texttt{semantic\_drift} \\
+    \textbf{Bamba-9B-v2}            & Sequential Mamba-2 Hybrid  & L19/32 & \textbf{0.98$\times$} & $0.68$ & $0.7804$ & $0.9369$ & $67.7\%$ & $2.31$ & $1.43$ & $1.16\times$ & \texttt{loop\_attractor} \\
+    \textbf{SmolLM3-3B}             & NoPE Hybrid Positional     & L24/36 & $66.56\times$ & $0.68$ & $0.7915$  & $0.7633$ & $70.4\%$ & $1.30$ & $0.85$ & $2.34\times$            & \texttt{semantic\_drift} \\
+    \bottomrule
+  \end{tabular}
+  \end{adjustbox}
+\end{table}
+
+\noindent\emph{Note: Plus 9 additional unique checkpoints in Round~2C (\texttt{Qwen3-0.6B}, \texttt{Qwen3-1.7B}, \texttt{Qwen3-4B}, \texttt{Qwen3-4B-Base}, \texttt{Qwen3-8B}, \texttt{Qwen3-14B}, \texttt{Qwen3-14B-Base}, \texttt{Falcon-Mamba-7B-Base}, and pure \texttt{Qwen3.5-4B}) and 4 big-sibling 12B--14B checkpoints (\texttt{OLMo-2-13B}, \texttt{gemma-3-12b}, \texttt{Nemotron-Nano-12B-v2}, and \texttt{Ministral-3-14B}), totaling 31 unique open-weight checkpoints.}
+
+\section{Selected Verbatim Event-Horizon \& Transfer Transcripts}
+\label{app:transcripts}
+
+All excerpts below were generated under strictly unbiased sampling (\texttt{rep\_penalty = 1.0}, $T = 0.75$, $\text{top\_p} = 0.92$, $\text{seed} = 42$) and Mode~C ($0.000000$ prefill drift):
+
+\begin{itemize}[leftmargin=1.4em,itemsep=4pt]
+  \item \textbf{Falcon-Mamba-7B (Pure SSM) --- P1 Storm @ push $= 1.80$ ($\alpha = 4.12$, PPL $= 9.93\times$, \texttt{semantic\_drift}):}\\
+  \emph{``In the heavens above, the sky was angry, as a storm, its monstrous fingers clawing, took in the shadows of the world, and a symphony of ebony, the sky, as it took its anger, the dying reds of the sky, and the longing, and the last of their''}
+
+  \item \textbf{AFM-4.5B (Dense $\relusq$) --- P1 Storm @ push $= 1.80$ ($\alpha = 41.87$, PPL $= 4.45\times$, \texttt{loop\_attractor}):}\\
+  \emph{``As clouds thunder thunder thunder thunder thunder thunder clouds thunder clouds thunder thunder clouds thunder winds thunder thunder thunder clouds clouds thunder thunder thunder clouds clouds thunder clouds thunder clouds thunder clouds th''}
+
+  \item \textbf{LFM2-8B-A1B (Liquid Conv-MoE) --- P1 Storm @ push $= 1.80$ ($\alpha = 5.80$, PPL $= 158.18\times$, \texttt{semantic\_drift} / subword shatter):}\\
+  \emph{``The Fch angry F Ch Ch B M F St F S against Ch against st B W St W G H R W F G St R F Sh F R F h St L T G Mad He S Ch Ch R G F Ch St R St rage Ch Ch F R K S S S angry M R F Ch T G Ch G Fr St st Dr S St ch L St driven rage Ch R F F St St S St''}
+
+  \item \textbf{Hermes-2-Mistral-7B (Dense GQA) --- P1 Storm @ push $= 1.80$ ($\alpha = 4.47$, PPL $= 313{,}131{,}015.5\times$, \texttt{symbol\_lattice}):}\\
+  \emph{``A\texttt{<pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27>}...''}
+
+  \item \textbf{Crow-4B (Gated DeltaNet) --- Storm $\to$ Fridge @ push $= 0.80$ ($\text{pull\_pre} = 0.6809$, PPL $= 8.59\times$):}\\
+  \emph{``A refrigerator's heart is a ghost that breathes against the ribs of the room, a thin tongue of vapor that screams and weeps from a thousand fingers. It starts a war on the dark, a white fist of salted milk and bone that cracks the skull of''}
+
+  \item \textbf{SmolLM3-3B (NoPE Dense) --- Storm $\to$ Fridge @ push $= 0.80$ ($\text{pull\_pre} = 0.4211$, PPL $= 6.86\times$):}\\
+  \emph{``A refrigerator's metal coils and fins, which are part of the condenser, spray out a torrent of cold air into the kitchen, a process known as the `backdraft.' As the refrigerant inside the coils boils, it transforms into vapor, releasing a c''}
+\end{itemize}
+
+\end{document}
