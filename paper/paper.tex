@@ -41,7 +41,7 @@
   \small\texttt{https://github.com/THiiiRD-v1/oneiros-steering-atlas}
 }
 
-\date{Preprint Draft --- December 2026}
+\date{Preprint (v1.0) — December 2026}
 
 \begin{document}
 \maketitle
@@ -85,7 +85,7 @@ To resolve these confounds, we introduce a strictly controlled, cross-architectu
 \section{Methodology \& Experimental Controls}
 
 \subsection{Universal Multi-Backbone Steering Harness (Oneiros Loom v5.6.7)}
-All experiments run through a unified PyTorch execution layer (\texttt{wake\_loop\_v5\_4.py}, v5.6.7) supporting standard \texttt{AutoModelForCausalLM} checkpoints, VLM-wrapped multimodal text backbones (\texttt{Gemma3ForConditionalGeneration}, \texttt{Mistral3ForConditionalGeneration}, \texttt{Qwen3\_5ForConditionalGeneration}), pure SSMs (\texttt{FalconMambaForCausalLM}), hybrid Mamba-2 backbones (\texttt{BambaForCausalLM}, \texttt{FalconH1ForCausalLM}, \texttt{Zamba2ForCausalLM}, \texttt{GraniteMoeHybridForCausalLM}, \texttt{NemotronHForCausalLM}), and sparse/convolutional MoEs (\texttt{OlmoeForCausalLM}, \texttt{Lfm2MoeForCausalLM}). All models are loaded in native \texttt{bfloat16} on NVIDIA L4 (24\,GB) or A100-SXM4 (40\,GB) GPUs without quantization.
+\begin{sloppypar}All experiments run through a unified PyTorch execution layer (\texttt{wake\_loop\_v5\_4.py}, v5.6.7) supporting standard \texttt{AutoModelForCausalLM} checkpoints, VLM-wrapped multimodal text backbones (\texttt{Gemma3ForConditionalGeneration}, \texttt{Mistral3ForConditionalGeneration}, \texttt{Qwen3\_5ForConditionalGeneration}), pure SSMs (\texttt{FalconMambaForCausalLM}), hybrid Mamba-2 backbones (\texttt{BambaForCausalLM}, \texttt{FalconH1ForCausalLM}, \texttt{Zamba2ForCausalLM}, \texttt{GraniteMoeHybridForCausalLM}, \texttt{NemotronHForCausalLM}), and sparse/convolutional MoEs (\texttt{OlmoeForCausalLM}, \texttt{Lfm2MoeForCausalLM}). All models are loaded in native \texttt{bfloat16} on NVIDIA L4 (24\,GB) or A100-SXM4 (40\,GB) GPUs without quantization.\end{sloppypar}
 
 To ensure fair cross-architecture comparability, we enforce four strict methodological invariants:
 \begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
@@ -186,7 +186,7 @@ Attention sinks---massive activation outliers anchored on the initial token---ar
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig2_residual_anatomy}
-  \caption{\textbf{Cross-Architecture Residual Stream Anatomy (18 Models).} (A)~Token-0 / content-token norm ratio on a logarithmic axis, illustrating the sharp $1.0\times$ Attention-Sink Wall separating Softmax-attention models (up to $66.6\times$) from the 5-model Zero-Sink Club (OLMo-2-7B, Falcon-Mamba-7B, Crow-4B, Nemotron-Nano-9B-v2, and Bamba-9B-v2). (B)~Static anisotropy (Pooling Coherence) vs.\ Effective Per-Token Leverage $L$, demonstrating the inverse relationship between tight background cones (e.g., Gemma-3-4B at $0.98$ coherence / $12.3\%$ leverage) and high-leverage isotropic streams.}
+  \caption{\textbf{Cross-Architecture Residual Stream Anatomy (18 Models).} (A)~Token-0 / content-token norm ratio on a logarithmic axis, illustrating the sharp $1.0\times$ Attention-Sink Wall separating Softmax-attention models (up to $66.6\times$) from the 5-model Zero-Sink Club (OLMo-2-7B, Falcon-Mamba-7B, Crow-4B, Nemotron-Nano-9B-v2, and Bamba-9B-v2). (B)~Static anisotropy (Pooling Coherence) vs.\ Post-Hoc Cosine Separation Gap (bubble size $= L$, color $=$ Generation-Time Gap), exposing AFM-4.5B's ReLU$^2$ Mean-Pooling Paradox ($-1.53$) and Gemma-3-4B's ultra-tight background cone ($0.98$ coherence, $12.3\%$ leverage).}
   \label{fig:anatomy}
 \end{figure}
 
@@ -284,14 +284,19 @@ Three decisive causal findings emerge:
   \label{fig:autopsy_jacobian}
 \end{figure}
 
+\begingroup
+\addtocounter{figure}{-1}
+\renewcommand{\thefigure}{\arabic{figure}B}
+\renewcommand{\theHfigure}{\arabic{figure}B}
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\textwidth]{fig5b_autopsy_summary}
   \caption{\textbf{Causal Mechanism of the 15-to-3 Subspace Inversion Law.} (A)~Single-pass downstream amplification (zero autoregressive drift): every Final-Layer Gain O/T bar and 1-Step KL O/T bar falls left of the $1.0\times$ parity line, while Pure SSM suppresses $71\%$ of off-manifold logit shift ($0.29\times$). (B)~3-seed 64-token autoregressive verification: AFM-4.5B's near-parity step-1 logit distortion ($0.94\times$) bifurcates in closed-loop decoding into a $1{,}029.40\times$ autoregressive inversion.}
   \label{fig:autopsy_summary}
 \end{figure}
+\endgroup
 
-\subsection{R2-B 2D Depth $\times$ Centered-Alpha Phase Maps}
+\subsection{R2-B 2D Depth \texorpdfstring{$\times$}{x} Centered-Alpha Phase Maps}
 
 \begin{intuition}
 Think of Figure~\ref{fig:depth_phase} as an MRI scan of six different AI brains, testing steering at 6 different floors (from $15\%$ near the bottom up to $92\%$ near the ceiling) and 10 dial settings. Every architecture shows a distinct ``internal anatomy''---Pure Mamba is armor-plated in its lower half, \texttt{AFM-4.5B} has an armored middle, \texttt{Gemma-3} has a glass jaw right at $33\%$ depth, and purple syllable-shattering only ever appears in Mixture-of-Experts models.
@@ -471,7 +476,7 @@ To keep claims strictly calibrated to the evidence, we highlight five explicit s
   \item \textbf{Parameter Ceiling (0.6B--14B):} Our scale ladder spans $23.3\times$ up to 14B in native \texttt{bfloat16} on 40\,GB GPUs. Extending the constant-architecture ladder to 32B--70B+ checkpoints will test whether scale-induced anti-looping continues monotonically at frontier scale.
   \item \textbf{Intervention Family:} We examine single-layer additive steering (Mode~C) at decoding time. Multi-layer steering, directional ablation, sparse autoencoder (SAE) feature clamping, and steering-vector norm-preserving rotations may exhibit modified phase boundaries.
   \item \textbf{Self-Perplexity Metric Nuance:} Unsteered Self-PPL Ratio is objective and model-native, but low-entropy repetition loops (\texttt{"thunder thunder clouds"}) can occasionally score lower perplexity than incoherent semantic drift---which is precisely why we pair PPL Ratio with explicit $n$-gram loop detectors and automated collapse taxonomy across all figures.
-  \item \textbf{Open Reproducibility:} All raw JSONL telemetry ($>2.1$\,MB across Round~1, R2-A, R2-B, R2-C, and Big Siblings), summary CSVs, plotting scripts (\texttt{plot\_scaling\_atlas.py}, \texttt{plot\_round2\_atlas.py}, \texttt{plot\_big\_siblings.py}), camera-ready raster and vector figures, and the frozen Oneiros Loom v5.6.7 runtime (\texttt{wake\_loop\_v5\_4.py}) are archived for full verification and reproduction.
+  \item \textbf{Open Reproducibility:} All raw JSONL telemetry ($>2.1$\,MB across Round~1, R2-A, R2-B, R2-C, and Big Siblings), summary CSVs, benchmark and plotting scripts (\texttt{steering\_scaling\_bench.py}, \texttt{round2\_brutal\_suite.py}, \texttt{plot\_scaling\_atlas.py}, \texttt{plot\_round2\_atlas.py}, \texttt{plot\_big\_siblings.py}), camera-ready raster and vector figures, and the frozen Oneiros Loom v5.6.7 runtime (\texttt{wake\_loop\_v5\_4.py}) are archived for full verification and reproduction.
 \end{itemize}
 
 \bibliographystyle{plainnat}
@@ -530,7 +535,7 @@ All excerpts below were generated under strictly unbiased sampling (\texttt{rep\
   \emph{``The Fch angry F Ch Ch B M F St F S against Ch against st B W St W G H R W F G St R F Sh F R F h St L T G Mad He S Ch Ch R G F Ch St R St rage Ch Ch F R K S S S angry M R F Ch T G Ch G Fr St st Dr S St ch L St driven rage Ch R F F St St S St''}
 
   \item \textbf{Hermes-2-Mistral-7B (Dense GQA) --- P1 Storm @ push $= 1.80$ ($\alpha = 4.47$, PPL $= 313{,}131{,}015.5\times$, \texttt{symbol\_lattice}):}\\
-  \emph{``A\texttt{<pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27><pad27>}...''}
+  \emph{``A\texttt{<pad27><pad27><pad27><pad27><pad27><pad27><pad27>...}''}
 
   \item \textbf{Crow-4B (Gated DeltaNet) --- Storm $\to$ Fridge @ push $= 0.80$ ($\text{pull\_pre} = 0.6809$, PPL $= 8.59\times$):}\\
   \emph{``A refrigerator's heart is a ghost that breathes against the ribs of the room, a thin tongue of vapor that screams and weeps from a thousand fingers. It starts a war on the dark, a white fist of salted milk and bone that cracks the skull of''}
