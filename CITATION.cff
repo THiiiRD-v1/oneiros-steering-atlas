@@ -7,9 +7,7 @@ authors:
     given-names: "Joseph B."
 date-released: "2026-12-08"
 version: "1.0.0"
-license:
-  - MIT
-  - CC-BY-4.0
+license: CC-BY-4.0
 repository-code: "https://github.com/THiiiRD-v1/oneiros-steering-atlas"
 keywords:
   - mechanistic-interpretability
