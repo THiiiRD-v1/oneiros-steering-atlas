@@ -1,19 +1,19 @@
-# Oneiros Steering Atlas
+# Oneiros Atlas
 
-### Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models
+### Semantic-Radius Invariance and Steering Failure Modes: A Cross-Paradigm Mechanistic Study Across 31 Language Models
 
-[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF%20(v1.0)-b31b1b.svg)](paper/paper.pdf)
-[![DOI](https://zenodo.org/badge/github/1488842080.svg)](https://doi.org/10.5281/zenodo.24988414)
+[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF%20(v1.0.1)-b31b1b.svg)](paper/paper.pdf)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24988414-007ec6.svg)](https://doi.org/10.5281/zenodo.24988414)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
-[![Paper & Data: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-lightgrey.svg)](LICENSE-DATA)
-[![Models Tested: 31](https://img.shields.io/badge/Checkpoints-31%20(0.6B%E2%80%9314B)-blue.svg)](data/)
-[![Paradigms: 10](https://img.shields.io/badge/Paradigms-10%20Architectures-teal.svg)](paper/paper.pdf)
-[![Runtime: Oneiros Loom v5.6.7](https://img.shields.io/badge/Runtime-Oneiros%20Loom%20v5.6.7-purple.svg)](https://github.com/THiiiRD-v1/oneiros-loom)
-[![Paper 2](https://img.shields.io/badge/Follow--Up-Paper%20%232%20Project%20Rosetta-0ea5e9.svg)](https://github.com/THiiiRD-v1/oneiros-rosetta)
+[![Paper & Data: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
+[![Checkpoints](https://img.shields.io/badge/Checkpoints-31%20(0.6B--14B)-2563eb.svg)](#1-scope--experimental-protocol)
+[![Paradigms](https://img.shields.io/badge/Paradigms-10%20Architectures-059669.svg)](#1-scope--experimental-protocol)
+[![Runtime](https://img.shields.io/badge/Runtime-Oneiros%20Loom%20v5.6.7-7c3aed.svg)](https://github.com/THiiiRD-v1/oneiros-loom)
+[![Paper 2](https://img.shields.io/badge/Follow--Up-Oneiros%20Rosetta%20(Paper%202)-0ea5e9.svg)](https://doi.org/10.5281/zenodo.25105746)
 
-> **Joseph B. Tufano** (`THiiiRD-v1`) · Independent Research — Oneiros Loom Mechanistic Interpretability Atlas · December 2026
+> **Joseph B. Tufano** (`THiiiRD-v1`) · Independent Research — Oneiros Loom Mechanistic Interpretability Study · December 2026
 
-> **New Follow-Up — Paper #2 ([Project Rosetta](https://github.com/THiiiRD-v1/oneiros-rosetta) · [DOI `10.5281/zenodo.25105747`](https://doi.org/10.5281/zenodo.25105747)):**
+> **Follow-Up Study — Paper 2 ([Oneiros Rosetta](https://github.com/THiiiRD-v1/oneiros-rosetta) · [DOI `10.5281/zenodo.25105746`](https://doi.org/10.5281/zenodo.25105746)):**
 > Extends this 31-model single-backbone atlas to **linear cross-architecture activation steering** across 7 checkpoints, 5 paradigms, and 3 residual widths (`2048 ↔ 2560 ↔ 4096`)—showing that the **Zero-Sink** and **off-manifold denoising** physics mapped here directly govern which architectures can absorb translated steering vectors from alien models, and using Pure Mamba-1 to read out collapsed LFM2-8B vs. AFM-4.5B hidden states.
 
 ![Figure 1: Cross-Architecture Activation Steering Scaling Law](figures/round1/fig1_scaling_law.png)
@@ -159,13 +159,15 @@ See [`paper/OVERLEAF_README.txt`](paper/OVERLEAF_README.txt) for 4-step Overleaf
 If you use this dataset, methodology, or codebase in your research, please cite:
 
 ```bibtex
-@misc{tufano2026centered,
-  title={Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models},
-  author={Tufano, Joseph B.},
-  year={2026},
-  month={December},
-  doi={10.5281/zenodo.24988415},
-  howpublished={GitHub Repository: \url{https://github.com/THiiiRD-v1/oneiros-steering-atlas}}
+@misc{tufano2026atlas,
+  author       = {Tufano, Joseph B.},
+  title        = {Oneiros Atlas: Semantic-Radius Invariance and Steering Failure Modes: A Cross-Paradigm Mechanistic Study Across 31 Language Models},
+  year         = {2026},
+  month        = dec,
+  publisher    = {Zenodo},
+  version      = {v1.0.1},
+  doi          = {10.5281/zenodo.24988414},
+  url          = {https://doi.org/10.5281/zenodo.24988414}
 }
 ```
 
