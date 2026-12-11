@@ -1,26 +1,21 @@
 cff-version: 1.2.0
-message: "If you use this dataset, methodology, or codebase in your research, please cite this work as below."
-title: "Centered Semantic-Radius Invariance and Architectural Failure Modes Under Activation Steering: A Cross-Paradigm Mechanistic Study Across 31 Language Models"
+message: "If you use this study, code, or archived telemetry in your research, please cite it as below."
+title: "Oneiros Atlas: Semantic-Radius Invariance and Steering Failure Modes: A Cross-Paradigm Mechanistic Study Across 31 Language Models"
 type: software
+version: "v1.0.1"
+doi: "10.5281/zenodo.24988414"
 authors:
   - family-names: "Tufano"
     given-names: "Joseph B."
-date-released: "2026-12-08"
-version: "1.0.0"
-doi: "10.5281/zenodo.24988415"
-license: CC-BY-4.0
+date-released: "2026-12-11"
 repository-code: "https://github.com/THiiiRD-v1/oneiros-steering-atlas"
-keywords:
-  - mechanistic-interpretability
-  - activation-steering
-  - representation-engineering
-  - state-space-models
-  - mamba
-  - mixture-of-experts
-  - deltanet
-  - attention-sinks
-abstract: >-
-  A controlled cross-paradigm mechanistic interpretability study of inference-time
-  activation steering across 31 open-weight language models (0.6B-14B) spanning 10
-  architectural paradigms under zero-prefill-drift Mode C hooks and strictly unbiased
-  sampling (repetition_penalty=1.0).
+url: "https://doi.org/10.5281/zenodo.24988414"
+license: MIT
+references:
+  - type: article
+    title: "Oneiros Rosetta: Linear Cross-Architecture Activation Steering: Receiver Sensitivity, Bandwidth Limits, and Coded Latent Channels"
+    authors:
+      - family-names: "Tufano"
+        given-names: "Joseph B."
+    year: 2026
+    doi: "10.5281/zenodo.25105746"
