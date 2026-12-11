@@ -9,8 +9,12 @@
 [![Models Tested: 31](https://img.shields.io/badge/Checkpoints-31%20(0.6B%E2%80%9314B)-blue.svg)](data/)
 [![Paradigms: 10](https://img.shields.io/badge/Paradigms-10%20Architectures-teal.svg)](paper/paper.pdf)
 [![Runtime: Oneiros Loom v5.6.7](https://img.shields.io/badge/Runtime-Oneiros%20Loom%20v5.6.7-purple.svg)](https://github.com/THiiiRD-v1/oneiros-loom)
+[![Paper 2](https://img.shields.io/badge/Follow--Up-Paper%20%232%20Project%20Rosetta-0ea5e9.svg)](https://github.com/THiiiRD-v1/oneiros-rosetta)
 
 > **Joseph B. Tufano** (`THiiiRD-v1`) · Independent Research — Oneiros Loom Mechanistic Interpretability Atlas · December 2026
+
+> **New Follow-Up — Paper #2 ([Project Rosetta](https://github.com/THiiiRD-v1/oneiros-rosetta) · [DOI `10.5281/zenodo.25105747`](https://doi.org/10.5281/zenodo.25105747)):**
+> Extends this 31-model single-backbone atlas to **linear cross-architecture activation steering** across 7 checkpoints, 5 paradigms, and 3 residual widths (`2048 ↔ 2560 ↔ 4096`)—showing that the **Zero-Sink** and **off-manifold denoising** physics mapped here directly govern which architectures can absorb translated steering vectors from alien models, and using Pure Mamba-1 to read out collapsed LFM2-8B vs. AFM-4.5B hidden states.
 
 ![Figure 1: Cross-Architecture Activation Steering Scaling Law](figures/round1/fig1_scaling_law.png)
 
