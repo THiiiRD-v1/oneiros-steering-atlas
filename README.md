@@ -4,6 +4,7 @@
 
 [![Preprint PDF](https://img.shields.io/badge/Preprint-PDF%20(v1.0.1)-b31b1b.svg)](paper/paper.pdf)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24988414-007ec6.svg)](https://doi.org/10.5281/zenodo.24988414)
+[![Distributed Authorship](https://img.shields.io/badge/Methodology-Distributed%20Authorship-6366f1.svg)](https://doi.org/10.5281/zenodo.25142369)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-yellow.svg)](LICENSE)
 [![Paper & Data: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-lightgrey.svg)](https://creativecommons.org/licenses/by/4.0/)
 [![Checkpoints](https://img.shields.io/badge/Checkpoints-31%20(0.6B--14B)-2563eb.svg)](#1-scope--experimental-protocol)
