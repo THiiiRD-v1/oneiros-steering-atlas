@@ -8,6 +8,7 @@
 [![Checkpoints](https://img.shields.io/badge/Checkpoints-31%20(0.6B--14B)-2563eb.svg)](#1-scope--experimental-protocol)
 [![Paradigms](https://img.shields.io/badge/Paradigms-10%20Architectures-059669.svg)](#1-scope--experimental-protocol)
 [![Runtime](https://img.shields.io/badge/Runtime-Oneiros%20Loom%20v5.6.7-39FF14.svg)](https://github.com/THiiiRD-v1/oneiros-loom)
+[![Public Briefing](https://img.shields.io/badge/Public%20Briefing-Plain--English%20Guide-00B834.svg)](https://doi.org/10.5281/zenodo.25313890)
 [![Paper 2: Rosetta](https://img.shields.io/badge/Paper%202-Oneiros%20Rosetta-6B21A8.svg)](https://doi.org/10.5281/zenodo.25105746)
 [![Paper 3: Firewall](https://img.shields.io/badge/Paper%203-Oneiros%20Firewall-581C87.svg)](https://doi.org/10.5281/zenodo.25144434)
 [![Paper 4: Polygraph](https://img.shields.io/badge/Paper%204-Oneiros%20Polygraph-3B0764.svg)](https://doi.org/10.5281/zenodo.25249530)
