@@ -16,6 +16,7 @@
 [![Paper & Data: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-chocolate.svg)](https://creativecommons.org/licenses/by/4.0/)
 
 > **Joseph B. Tufano** (`THiiiRD-v1`) · Independent Research — Oneiros Loom Mechanistic Interpretability Study · December 2026
+> > **New to the Oneiros Quartet? Start Here:** Read the 8-page plain-English synthesis — ***[Inside the Oneiros Loom: How AI Models Think, Break, and Lie](https://doi.org/10.5281/zenodo.25313890)*** (Zenodo Report DOI `10.5281/zenodo.25313890`) — summarizing all four empirical studies, real verbatim transcripts, and honest limitations without the LaTeX wall.
 
 > **Follow-Up Study — Paper 2 ([Oneiros Rosetta](https://github.com/THiiiRD-v1/oneiros-rosetta) · [DOI `10.5281/zenodo.25105746`](https://doi.org/10.5281/zenodo.25105746)):**
 > Extends this 31-model single-backbone atlas to **linear cross-architecture activation steering** across 7 checkpoints, 5 paradigms, and 3 residual widths (`2048 ↔ 2560 ↔ 4096`)—showing that the **Zero-Sink** and **off-manifold denoising** physics mapped here directly govern which architectures can absorb translated steering vectors from alien models, and using Pure Mamba-1 to read out collapsed LFM2-8B vs. AFM-4.5B hidden states.
@@ -179,12 +180,19 @@ If you use this dataset, methodology, or codebase in your research, please cite:
 
 ---
 
-## 5. License & Related Repositories
+## 5. License
 
 * **Code & Scripts (`scripts/`, `runtime/`):** Released under the [MIT License](LICENSE).
 * **Manuscript, Figures & Benchmark Telemetry (`paper/`, `figures/`, `data/`):** Released under [Creative Commons Attribution 4.0 International (CC BY 4.0)](LICENSE-DATA).
 * **Upstream Models:** Open-weight checkpoints remain subject to their respective licenses on Hugging Face.
 
-**Companion Repositories by `THiiiRD-v1`:**
-* **[Oneiros Loom (`THiiiRD-v1/oneiros-loom`)](https://github.com/THiiiRD-v1/oneiros-loom)** — Interactive native-PyTorch runtime, live telemetry, Mode C steering, NREM/REM cycles, and 1,473/1,473 cross-architecture regression suite.
-* **[Project Lighthouse (`THiiiRD-v1/project-lighthouse`)](https://github.com/THiiiRD-v1/project-lighthouse)** — Model-agnostic plain-text governance and archival-hygiene protocol informing Oneiros Loom's Gatekeeper.
+## The Oneiros Loom Series & Contact
+
+* **Plain-English Briefing (Start Here):** [Inside the Oneiros Loom (`10.5281/zenodo.25313890`)](https://doi.org/10.5281/zenodo.25313890)
+* **Runtime Engine:** [Oneiros Loom (`THiiiRD-v1/oneiros-loom`)](https://github.com/THiiiRD-v1/oneiros-loom)
+* **Paper 1:** [Oneiros Atlas (`10.5281/zenodo.24988414`)](https://doi.org/10.5281/zenodo.24988414) · [GitHub](https://github.com/THiiiRD-v1/oneiros-steering-atlas)
+* **Paper 2:** [Oneiros Rosetta (`10.5281/zenodo.25105746`)](https://doi.org/10.5281/zenodo.25105746) · [GitHub](https://github.com/THiiiRD-v1/oneiros-rosetta)
+* **Paper 3:** [Oneiros Firewall (`10.5281/zenodo.25144434`)](https://doi.org/10.5281/zenodo.25144434) · [GitHub](https://github.com/THiiiRD-v1/oneiros-firewall)
+* **Paper 4:** [Oneiros Polygraph (`10.5281/zenodo.25249530`)](https://doi.org/10.5281/zenodo.25249530) · [GitHub](https://github.com/THiiiRD-v1/oneiros-polygraph)
+* **Methodology:** [Distributed Authorship (`10.5281/zenodo.25142369`)](https://doi.org/10.5281/zenodo.25142369) · [GitHub](https://github.com/THiiiRD-v1/distributed-authorship)
+* **Direct Contact:** `oneirosloom@gmail.com`
