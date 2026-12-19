@@ -2,7 +2,7 @@
 
 ### Semantic-Radius Invariance and Steering Failure Modes: A Cross-Paradigm Mechanistic Study Across 31 Language Models
 
-[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF%20(v1.0.1)-b31b1b.svg)](paper/paper.pdf)
+[![Preprint PDF](https://img.shields.io/badge/Preprint-PDF%20(v1.1.1)-b31b1b.svg)](paper/paper.pdf)
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.24988414-steelblue.svg)](https://doi.org/10.5281/zenodo.24988414)
 [![Distributed Authorship](https://img.shields.io/badge/Methodology-Distributed%20Authorship-darkgoldenrod.svg)](https://doi.org/10.5281/zenodo.25142369)
 [![Checkpoints](https://img.shields.io/badge/Checkpoints-31%20(0.6B--14B)-2563eb.svg)](#1-scope--experimental-protocol)
@@ -11,7 +11,7 @@
 [![Public Briefing](https://img.shields.io/badge/Public%20Briefing-Plain--English%20Guide-darkblue.svg)](https://doi.org/10.5281/zenodo.25313890)
 [![Paper 2: Rosetta](https://img.shields.io/badge/Paper%202-Oneiros%20Rosetta-6B21A8.svg)](https://doi.org/10.5281/zenodo.25105746)
 [![Paper 3: Firewall](https://img.shields.io/badge/Paper%203-Oneiros%20Firewall-581C87.svg)](https://doi.org/10.5281/zenodo.25144434)
-[![Paper 4: Polygraph](https://img.shields.io/badge/Paper%204-Oneiros%20Polygraph-3B0764.svg)](https://doi.org/10.5281/zenodo.25249530)
+[![Paper 4: Polygraph](https://img.shields.io/badge/Paper%204-Oneiros%20Polygraph-3B0764.svg)](https://doi.org/10.5281/zenodo.25249529)
 [![Code: MIT](https://img.shields.io/badge/Code-MIT-green.svg)](LICENSE)
 [![Paper & Data: CC BY 4.0](https://img.shields.io/badge/Paper%20%26%20Data-CC%20BY%204.0-chocolate.svg)](https://creativecommons.org/licenses/by/4.0/)
 
@@ -193,6 +193,6 @@ If you use this dataset, methodology, or codebase in your research, please cite:
 * **Paper 1:** [Oneiros Atlas (`10.5281/zenodo.24988414`)](https://doi.org/10.5281/zenodo.24988414) · [GitHub](https://github.com/THiiiRD-v1/oneiros-steering-atlas)
 * **Paper 2:** [Oneiros Rosetta (`10.5281/zenodo.25105746`)](https://doi.org/10.5281/zenodo.25105746) · [GitHub](https://github.com/THiiiRD-v1/oneiros-rosetta)
 * **Paper 3:** [Oneiros Firewall (`10.5281/zenodo.25144434`)](https://doi.org/10.5281/zenodo.25144434) · [GitHub](https://github.com/THiiiRD-v1/oneiros-firewall)
-* **Paper 4:** [Oneiros Polygraph (`10.5281/zenodo.25249530`)](https://doi.org/10.5281/zenodo.25249530) · [GitHub](https://github.com/THiiiRD-v1/oneiros-polygraph)
+* **Paper 4:** [Oneiros Polygraph (`10.5281/zenodo.25249530`)](https://doi.org/10.5281/zenodo.25249529) · [GitHub](https://github.com/THiiiRD-v1/oneiros-polygraph)
 * **Methodology:** [Distributed Authorship (`10.5281/zenodo.25142369`)](https://doi.org/10.5281/zenodo.25142369) · [GitHub](https://github.com/THiiiRD-v1/distributed-authorship)
 * **Direct Contact:** `oneirosloom@gmail.com`
