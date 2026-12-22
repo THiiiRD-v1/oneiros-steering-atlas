@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this study, code, or archived telemetry in your research, please cite it as below."
 title: "Oneiros Atlas: Semantic-Radius Invariance and Steering Failure Modes: A Cross-Paradigm Mechanistic Study Across 31 Language Models"
 type: software
-version: "v1.0.1"
+version: "v1.1.1"
 doi: "10.5281/zenodo.24988414"
 authors:
   - family-names: "Tufano"
